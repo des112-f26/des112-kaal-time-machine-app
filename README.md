@@ -4,11 +4,13 @@ KAAL (काल, "time") is a UX design project about how people from different 
 
 ## Live links
 - **Website:** https://des112-f26.github.io/des112-kaal-time-machine-app/
+- **Live app demo:** https://des112-f26.github.io/des112-kaal-time-machine-app/app/
 - **Repository:** https://github.com/des112-f26/des112-kaal-time-machine-app
 
 ## Folder structure
 ```
 index.html     the website (served by GitHub Pages)
+app/           the KAAL app itself (index.html, motifs.js, img/)
 assets/        images and icons (add the screen recording as assets/kaal-demo.mp4)
 .nojekyll      tells GitHub Pages to serve the files as they are
 README.md      this file
@@ -20,7 +22,7 @@ GitHub Pages publishes from the `main` branch, root folder.
 - **Interviewees:** my four participants, thank you for your time (literally).
 - **Course:** DES 112
 - **Tools:** Claude, Claude Design, GitHub Pages, Are.na, Figma
-- **Images:** from my Are.na board; sources are credited there.
+- **Images:** website images are from my Are.na board, with sources credited there. The app's destination photographs are from Wikimedia Commons, with each photographer and licence credited inside the app.
 - **Fonts:** Cormorant Garamond, IBM Plex Sans, IBM Plex Mono and Noto Sans Devanagari (Google Fonts)
 - **QR codes:** qrcodejs
 
