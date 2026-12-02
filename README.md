@@ -5,6 +5,7 @@ KAAL (काल, "time") is a UX design project about how people from different 
 ## Live links
 - **Website:** https://des112-f26.github.io/des112-kaal-time-machine-app/
 - **Live app demo:** https://des112-f26.github.io/des112-kaal-time-machine-app/app/
+- **Underfoot (example prototype of concept 3):** https://des112-f26.github.io/des112-kaal-time-machine-app/concepts/underfoot/
 - **Repository:** https://github.com/des112-f26/des112-kaal-time-machine-app
 
 ## Folder structure
@@ -12,6 +13,8 @@ KAAL (काल, "time") is a UX design project about how people from different 
 index.html     the website (served by GitHub Pages)
 app/           the KAAL app: a fixed 390×844 iPhone layout (index.html, motifs.js, img/,
                apple-touch-icon.png for the Home Screen, manifest.webmanifest)
+concepts/      working versions of the earlier sketches (concepts/underfoot/ is an
+               example prototype rebuilt from the written sketch)
 assets/        images and icons
 .nojekyll      tells GitHub Pages to serve the files as they are
 README.md      this file

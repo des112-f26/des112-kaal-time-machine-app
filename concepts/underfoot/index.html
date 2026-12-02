@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E1A1C">
+<meta name="description" content="Underfoot: dig down through the Market Street waterfront to travel back in time.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Underfoot">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Underfoot — a dig through time</title>
+<!--
+  Underfoot — example prototype.
+  Rebuilt for the KAAL documentation site from the written "Underfoot" sketch (concept 3 of 5),
+  to show the idea working. Fixed iPhone layout: 390×844, fills a phone, framed on a computer.
+-->
+<style>
+:root{--ink:#F4ECE0;--ink2:rgba(244,236,224,.75);--ink3:rgba(244,236,224,.5);--glow:#FFD58A;--accent:#E39A55;--card:#FBF5EA;--cardInk:#2A2224;
+  --st:max(env(safe-area-inset-top),14px);--sb:max(env(safe-area-inset-bottom),12px);
+  --serif:"Iowan Old Style","Palatino",Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#1E1A1C;color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--glow);outline-offset:3px;border-radius:8px}
+svg{display:block}
+
+/* frame: phone fills; computer shows a 390×844 iPhone */
+#stage{position:fixed;inset:0}
+#device{position:relative;width:100%;height:100%}
+#app{position:absolute;inset:0;overflow:hidden;background:#1E1A1C;isolation:isolate}
+/* desktop page around the app: plain white, customise freely */
+html.framed,html.framed body{overflow:auto;background:#FFFFFF}
+html.framed #stage{position:static;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 28px}
+html.framed #device{width:390px;height:844px;flex:none}
+html.framed #app{border-radius:46px;box-shadow:0 40px 80px -30px rgba(60,30,40,.45),0 0 0 10px #1F1B22,0 0 0 11px #3A3340;--st:52px;--sb:22px}
+html.framed #device::after{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000;z-index:200;pointer-events:none}
+
+/* top bar */
+.top{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(var(--st) + 4px) 18px 10px;background:linear-gradient(180deg,rgba(20,16,18,.7),rgba(20,16,18,0))}
+.top .t{flex:1}
+.top h1{font:600 1.35rem/1 var(--serif);letter-spacing:.01em}
+.top p{font-size:.74rem;color:var(--ink2);margin-top:3px}
+.ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);position:relative}
+.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib .badge{position:absolute;top:2px;right:2px;min-width:17px;height:17px;border-radius:9px;background:var(--accent);color:#fff;font:700 .62rem/17px var(--sans);text-align:center;padding:0 4px}
+
+/* the view above ground */
+.view{position:absolute;left:0;right:0;top:0;height:356px;overflow:hidden;background:#000}
+.view svg{position:absolute;inset:0;width:100%;height:100%;transition:opacity .6s}
+.era{position:absolute;left:18px;bottom:16px;z-index:3;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+.era b{display:block;font:600 1.55rem/1.05 var(--serif)}
+.era span{font:500 .74rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--glow)}
+.dust{position:absolute;inset:0;pointer-events:none;z-index:2}
+
+/* the soil */
+.soil{position:absolute;left:0;right:0;top:356px;bottom:0;overflow:hidden;touch-action:none;cursor:grab;border-top:2px solid #0E0B0C}
+.soil.drag{cursor:grabbing}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.layer{position:relative;height:460px;overflow:hidden}
+.layer .lab{position:absolute;left:18px;top:16px;font:600 .7rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.soil.thunk .strip{animation:thunk .28s ease-out}
+@keyframes thunk{30%{transform:translateY(calc(var(--d) + 7px))}}
+.find{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;display:grid;place-items:center}
+.find i{width:16px;height:16px;border-radius:50%;background:#FFF1CF;box-shadow:0 0 0 4px rgba(255,213,138,.35),0 0 20px 6px rgba(255,200,120,.75);animation:pulse 2.4s ease-in-out infinite}
+.find.kept i{background:var(--accent);box-shadow:0 0 0 4px rgba(227,154,85,.4)}
+.find.time i{background:#CFE6FF;box-shadow:0 0 0 4px rgba(170,205,255,.35),0 0 20px 6px rgba(150,190,255,.7)}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,213,138,.15),0 0 26px 9px rgba(255,200,120,.9)}}
+.note{position:absolute;left:24px;right:84px;top:240px;background:#FFF6DA;color:#3A2E24;padding:12px 14px;border-radius:4px;transform:rotate(-2deg);font:italic 500 .95rem/1.35 var(--serif);box-shadow:0 8px 20px -8px rgba(0,0,0,.6)}
+.note small{display:block;font:600 .62rem/1 var(--mono);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#9A6B3C;margin-bottom:5px}
+.leave{position:absolute;left:18px;top:250px;padding:10px 14px;border-radius:20px;background:rgba(255,255,255,.14);font:600 .82rem/1 var(--sans)}
+
+/* depth gauge */
+.gauge{position:absolute;right:10px;top:372px;bottom:calc(var(--sb) + 76px);width:56px;z-index:8;pointer-events:none}
+.gauge .rail{position:absolute;right:8px;top:0;bottom:0;width:3px;border-radius:2px;background:rgba(255,255,255,.2)}
+.gauge .fill{position:absolute;right:8px;top:0;width:3px;border-radius:2px;background:var(--glow)}
+.gauge .knob{position:absolute;right:0;width:19px;height:19px;margin-top:-9px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px rgba(255,213,138,.8)}
+.gauge .yr{position:absolute;right:24px;margin-top:-10px;white-space:nowrap;font:600 .78rem/20px var(--mono);color:#1E1A1C;background:var(--glow);padding:0 7px;border-radius:10px}
+
+/* bottom bar */
+.bar{position:absolute;left:14px;right:14px;bottom:calc(var(--sb) + 4px);z-index:15;display:flex;gap:10px}
+.bar button{flex:1;min-height:50px;border-radius:25px;background:rgba(30,24,26,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:.9rem}
+.bar button.pri{background:var(--accent);box-shadow:none;color:#fff}
+.bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hint{position:absolute;left:50%;top:690px;transform:translateX(-50%);z-index:9;pointer-events:none;padding:10px 16px;border-radius:20px;background:rgba(0,0,0,.55);font:600 .85rem/1 var(--sans);display:flex;gap:8px;align-items:center;transition:opacity .5s}
+.hint.off{opacity:0}
+.hint i{width:10px;height:10px;border-right:2px solid #fff;border-top:2px solid #fff;transform:rotate(-45deg);animation:up 1.6s ease-in-out infinite}
+@keyframes up{50%{transform:translateY(-4px) rotate(-45deg)}}
+
+/* sheets */
+#scrim{position:absolute;inset:0;z-index:40;background:rgba(10,6,8,.5);opacity:0;pointer-events:none;transition:opacity .3s}
+#scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;max-height:88%;overflow:auto;background:var(--card);color:var(--cardInk);border-radius:26px 26px 0 0;padding:10px 22px calc(var(--sb) + 22px);transform:translateY(105%);transition:transform .42s cubic-bezier(.32,.72,0,1)}
+.sheet.on{transform:none}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:rgba(0,0,0,.18);margin:2px auto 14px}
+.sheet .k{font:600 .7rem/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:#A55E2A}
+.sheet h2{font:600 1.65rem/1.12 var(--serif);margin-top:6px}
+.sheet p{font-size:1rem;line-height:1.55;color:rgba(42,34,36,.82);margin-top:10px}
+.sheet .row{display:flex;gap:10px;margin-top:18px}
+.sheet .row button{flex:1;min-height:48px;border-radius:24px;font-weight:600;background:rgba(42,34,36,.07)}
+.sheet .row button.pri{background:#2A2224;color:#FBF5EA}
+.sheet textarea{width:100%;min-height:110px;margin-top:14px;border-radius:14px;border:1px solid rgba(42,34,36,.2);background:#fff;padding:12px;font:1rem/1.45 var(--sans);color:var(--cardInk);resize:none}
+.sheet ul{list-style:none;margin-top:12px}
+.sheet li button{width:100%;text-align:left;padding:13px 0;border-top:1px solid rgba(42,34,36,.12);display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+.sheet li b{font:600 1.05rem/1.2 var(--serif)}
+.sheet li span{font:.72rem/1.3 var(--mono);color:rgba(42,34,36,.55)}
+.sheet .empty{color:rgba(42,34,36,.6);margin-top:12px}
+.tag{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:8px;background:#DCEBFF;color:#2C4D78;font:600 .6rem/1 var(--mono);letter-spacing:.05em;vertical-align:3px}
+
+/* compare: wipe between today and the layer */
+.cmp{position:absolute;inset:0;z-index:50;background:#0E0B0C;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s}
+.cmp.on{opacity:1;pointer-events:auto}
+.cmp .hd{padding:calc(var(--st) + 8px) 18px 12px;display:flex;align-items:center;gap:10px}
+.cmp .hd b{flex:1;font:600 1.2rem/1.1 var(--serif)}
+.cmp .pane{position:relative;flex:1;overflow:hidden;touch-action:none}
+.cmp .pane svg{position:absolute;inset:0;width:100%;height:100%}
+.cmp #cNow,.cmp .then{position:absolute;inset:0}
+.cmp .then{clip-path:inset(0 0 0 var(--x,50%))}
+.cmp .handle{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.cmp .handle::after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:#fff;color:#1E1A1C;display:grid;place-items:center;font-size:18px}
+.cmp .lbl{position:absolute;top:14px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.55);font:600 .7rem/1 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.cmp .lbl.l{left:14px}.cmp .lbl.r{right:14px}
+.cmp .ft{padding:14px 18px calc(var(--sb) + 14px);font-size:.85rem;color:var(--ink2);line-height:1.45}
+#toast{position:absolute;left:50%;top:calc(var(--st) + 62px);z-index:60;transform:translate(-50%,-10px);opacity:0;padding:10px 16px;border-radius:16px;background:#FBF5EA;color:#2A2224;font-weight:600;font-size:.86rem;transition:all .3s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="device"><div id="app">
+  <div class="view" id="view" aria-hidden="true"></div>
+  <canvas class="dust" id="dust"></canvas>
+  <div class="era" id="era" style="top:296px;bottom:auto"><span id="eraY">2020s</span><b id="eraN">Today</b></div>
+
+  <header class="top">
+    <div class="t"><h1>Underfoot</h1><p>Market Street waterfront, San Francisco</p></div>
+    <button class="ib" id="bDig" aria-label="My dig"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="badge" id="badge" hidden>0</span></button>
+    <button class="ib" id="bInfo" aria-label="About this prototype"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+  </header>
+
+  <div class="soil" id="soil" aria-label="Soil cross-section. Drag up to dig deeper."><div class="strip" id="strip"></div></div>
+  <div class="gauge" aria-hidden="true"><div class="rail"></div><div class="fill" id="gFill"></div><div class="knob" id="gKnob"></div><div class="yr" id="gYr">2020s</div></div>
+  <div class="hint" id="hint"><i></i>Drag up to dig</div>
+
+  <nav class="bar">
+    <button id="bCmp"><svg viewBox="0 0 24 24"><path d="M12 3v18M4 6h5v12H4zM15 6h5v12h-5z"/></svg>Compare</button>
+    <button class="pri" id="bSurface"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Dig deeper</button>
+  </nav>
+
+  <div id="scrim"></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh"><div class="grab"></div><div id="sheetBody"></div></section>
+
+  <section class="cmp" id="cmp" role="dialog" aria-modal="true" aria-label="Compare with today">
+    <div class="hd"><b id="cmpT">Compare</b><button class="ib" id="cmpX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="pane" id="pane"><div id="cNow"></div><div class="then" id="cThen"></div><div class="handle"></div><span class="lbl l">Today</span><span class="lbl r" id="cLbl">Then</span></div>
+    <div class="ft">Drag across the picture to wipe between today and this layer. The view looks east down Market Street toward the bay.</div>
+  </section>
+  <div id="toast" role="status"></div>
+</div></div></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("underfoot." + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("underfoot." + k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ---------- frame on a computer ---------- */
+const html = document.documentElement;
+const DESK = matchMedia("(min-width: 600px) and (min-height: 700px), (min-width: 600px) and (hover: hover) and (pointer: fine)"), SOLO = matchMedia("(display-mode: standalone)");
+const frame = () => html.classList.toggle("framed", DESK.matches && !SOLO.matches);
+frame(); DESK.addEventListener("change", frame);
+
+/* ---------- the layers (top = today) ---------- */
+const L = [
+  { id: "today", name: "Today", years: "2020s", sky: ["#8FB7D8", "#D9E6EE"], soil: "linear-gradient(180deg,#3A383D,#2E2C31)", pat: "repeating-linear-gradient(90deg,transparent 0 120px,rgba(120,160,190,.18) 120px 128px)",
+    finds: [
+      [70, 120, "Car-free Market Street", "Since January 2020, private cars have been kept off much of Market Street, leaving it to buses, streetcars, bikes and people on foot."],
+      [250, 200, "How they tell time: a phone", "The Ferry Building’s clock tower, finished in 1898, still keeps time over the foot of Market Street. Most people check the phone in their pocket instead, set to the second by the network.", 1],
+      [90, 330, "Ramaytush Ohlone land", "Everything in this dig sits on the homeland of the Ramaytush Ohlone, the original people of the San Francisco Peninsula."]] },
+  { id: "freeway", name: "The freeway years", years: "1959–1991", sky: ["#B7B2A6", "#E2DCCD"], soil: "linear-gradient(180deg,#6A6259,#57504A)", pat: "radial-gradient(circle at 20% 30%,rgba(255,255,255,.08) 0 6px,transparent 7px),radial-gradient(circle at 70% 60%,rgba(0,0,0,.18) 0 9px,transparent 10px)",
+    finds: [
+      [90, 110, "A freeway across the view", "The double-decker Embarcadero Freeway ran right in front of the Ferry Building, cutting it off from Market Street for about three decades."],
+      [260, 180, "Brought down by an earthquake", "The 1989 Loma Prieta earthquake damaged the freeway. It was torn down in 1991, and the waterfront opened up again."],
+      [120, 290, "Trains under Market Street", "In the late 1960s and 1970s, tunnels for BART and Muni Metro were dug beneath Market Street."],
+      [250, 370, "How they told time: dial POPCORN", "Phone the number spelled POPCORN and a recorded voice read out the exact time, any hour of the day.", 1]] },
+  { id: "fair", name: "Ferries and the fair", years: "1939", sky: ["#E7B98C", "#F6E3C4"], soil: "linear-gradient(180deg,#7A5F48,#6A503C)", pat: "repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 26px),repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 34px)",
+    finds: [
+      [80, 120, "A terminal full of ferries", "Before the bridges, the Ferry Building was one of the busiest passenger terminals in the world. Tens of thousands of people crossed the bay by boat each day."],
+      [260, 200, "Then came the bridges", "The Bay Bridge opened in 1936 and the Golden Gate Bridge in 1937. Year by year, the ferry crowds thinned."],
+      [130, 300, "A fair on a new island", "In 1939 the Golden Gate International Exposition opened on Treasure Island, built in the bay for the fair. Many visitors went by ferry."],
+      [270, 380, "How they told time: the timetable", "Waterfront life ran to the ferry timetable, checked against the big clock above the slips.", 1]] },
+  { id: "quake", name: "Earthquake and fire", years: "1906", sky: ["#6E3B2C", "#E08A4C"], soil: "linear-gradient(180deg,#2B211E,#1E1715)", pat: "radial-gradient(circle at 30% 40%,rgba(255,130,40,.35) 0 2px,transparent 3px),radial-gradient(circle at 75% 70%,rgba(255,160,60,.3) 0 2px,transparent 3px)",
+    finds: [
+      [90, 120, "5:12 in the morning", "On April 18, 1906, a great earthquake struck San Francisco at 5:12 a.m. The fires that followed burned for days."],
+      [260, 190, "The tower survived", "The Ferry Building came through the quake and fire. Crews pumping water from the bay helped save much of the waterfront."],
+      [120, 290, "Earthquake shacks", "Thousands of small wooden cottages were built in relief camps for people who had lost their homes."],
+      [260, 370, "How they told time: a stopped clock", "The shaking stopped the Ferry Building’s clock, its hands frozen near the moment the city changed.", 1]] },
+  { id: "gold", name: "The Gold Rush cove", years: "1850s", sky: ["#A9B9BF", "#E6E2D2"], soil: "linear-gradient(180deg,#4A4A3C,#3A3A2F)", pat: "repeating-linear-gradient(170deg,rgba(255,255,255,.05) 0 3px,transparent 3px 18px)", ship: true,
+    finds: [
+      [80, 110, "A cove becomes land", "This was Yerba Buena Cove. During the Gold Rush it was filled with sand, rubble and old ships, and the shoreline moved several blocks east."],
+      [250, 210, "Buried ships", "Crews left their ships to look for gold. Some abandoned ships were turned into stores and warehouses, then buried as the cove was filled. The Niantic was one."],
+      [110, 300, "Wild eggs for sale", "Food was so scarce that men raided seabird colonies on the Farallon Islands to sell wild eggs in the city."],
+      [270, 380, "How they told time: Telegraph Hill", "A signal station on Telegraph Hill raised its arms to tell the town what kind of ship was coming through the Golden Gate.", 1]] },
+  { id: "yelamu", name: "The Yelamu shoreline", years: "Before 1776", sky: ["#9CC4C4", "#EFE6CC"], soil: "linear-gradient(180deg,#C9B07A,#B39762)", pat: "radial-gradient(ellipse at 25% 35%,rgba(255,255,255,.5) 0 5px,transparent 6px),radial-gradient(ellipse at 70% 65%,rgba(255,255,255,.45) 0 4px,transparent 5px),radial-gradient(ellipse at 50% 85%,rgba(120,90,60,.25) 0 5px,transparent 6px)",
+    finds: [
+      [80, 110, "Villages by the water", "The Yelamu, a Ramaytush Ohlone group, lived in villages around the northern tip of the peninsula, moving with the seasons."],
+      [250, 190, "Tule boats", "Boats made of bundled tule reeds carried people across the bay."],
+      [110, 280, "Shell layers", "Layers of shells, built up over many generations, mark the places where people lived and gathered."],
+      [260, 350, "How they told time: the seasons", "The year was read in the land: salmon runs, the autumn acorn harvest, and birds coming and going.", 1],
+      [150, 420, "Still here", "Ramaytush Ohlone people are still here. The Association of Ramaytush Ohlone works to keep their culture and presence alive."]] }
+];
+const LH = 460, MAX = LH * L.length - 400;
+
+/* ---------- the view above ground (looking east down Market Street) ---------- */
+function ferry(x = 0, clock = "#F4ECE0") {
+  return `<g transform="translate(${x} 0)"><rect x="110" y="196" width="210" height="44" fill="#E9DCC6" stroke="#8A7A66"/>
+  <g fill="#8A7A66">${Array.from({length: 9}, (_, i) => `<rect x="${122 + i * 22}" y="208" width="10" height="22" rx="5"/>`).join("")}</g>
+  <rect x="200" y="106" width="30" height="92" fill="#EFE3CF" stroke="#8A7A66"/><path d="M196 106h38l-19-26z" fill="#BFA98A"/><circle cx="215" cy="128" r="9" fill="${clock}" stroke="#5A4A3A"/>
+  <path d="M215 128v-6M215 128l4 3" stroke="#2A2224" stroke-width="1.4"/></g>`;
+}
+function scene(e) {
+  const [s1, s2] = e.sky, water = e.id === "quake" ? "#6A4A3E" : "#4E7A8A";
+  let mid = "", front = "";
+  if (e.id === "today") { mid = ferry(); front = `<g fill="#3F6B4A"><circle cx="40" cy="250" r="22"/><circle cx="360" cy="250" r="22"/></g><rect x="0" y="262" width="390" height="94" fill="#8C8A86"/><rect x="40" y="248" width="70" height="26" rx="6" fill="#C9473B"/><rect x="46" y="254" width="58" height="9" fill="#F4E6D0"/><path d="M0 300h390" stroke="#F4ECE0" stroke-dasharray="16 14" stroke-width="3"/>`; }
+  if (e.id === "freeway") { mid = ferry(); front = `<rect x="0" y="262" width="390" height="94" fill="#77736C"/><rect x="0" y="206" width="390" height="16" fill="#9A958B"/><rect x="0" y="232" width="390" height="14" fill="#8A857C"/><g fill="#6E6A63">${[30, 110, 190, 270, 350].map(x => `<rect x="${x}" y="222" width="12" height="40"/>`).join("")}</g><rect x="60" y="196" width="34" height="12" rx="3" fill="#3B5A7A"/><rect x="250" y="196" width="40" height="12" rx="3" fill="#B8862E"/>`; }
+  if (e.id === "fair") { mid = `<path d="M250 168 L270 140 L290 168 M300 168 L320 140 L340 168" stroke="#6E6A70" stroke-width="2" fill="none"/><path d="M230 168h140" stroke="#6E6A70" stroke-width="2"/>` + ferry(); front = `<rect x="0" y="262" width="390" height="94" fill="#8A7458"/><path d="M0 286h390M0 312h390" stroke="#5A4A3A" stroke-width="3"/><g fill="#2E2A2C"><path d="M20 236h70l-8 12H28z"/><rect x="42" y="222" width="8" height="14"/><path d="M300 238h70l-8 12h-54z"/><rect x="330" y="224" width="8" height="14"/></g>`; }
+  if (e.id === "quake") { mid = ferry(0, "#F4ECE0") + `<g fill="rgba(60,40,36,.55)"><ellipse cx="80" cy="120" rx="70" ry="40"/><ellipse cx="330" cy="100" rx="80" ry="46"/><ellipse cx="200" cy="60" rx="120" ry="34"/></g>`; front = `<rect x="0" y="262" width="390" height="94" fill="#5A4038"/><g fill="#3A2A26"><path d="M10 262l20-30 16 30z"/><path d="M300 262l26-38 20 38z"/></g><g fill="#F08A3C"><path d="M18 262q8-26 14-8 6-22 10 8z"/><path d="M310 262q10-30 18-6 8-26 14 6z"/></g>`; }
+  if (e.id === "gold") { mid = `<g stroke="#3A3430" stroke-width="2">${Array.from({length: 14}, (_, i) => { const x = 30 + i * 25, h = 60 + (i * 37) % 50; return `<path d="M${x} 220V${220 - h}M${x - 10} ${236 - h}h20"/>`; }).join("")}</g><g fill="#3A3430">${Array.from({length: 7}, (_, i) => `<path d="M${10 + i * 54} 222h46l-6 14h-34z"/>`).join("")}</g>`; front = `<rect x="0" y="262" width="390" height="94" fill="#7A6A50"/><g fill="#5A4A36"><rect x="20" y="234" width="60" height="30"/><path d="M16 234l34-16 34 16z"/><rect x="290" y="238" width="70" height="26"/></g><path d="M0 262q100-8 200 0t190 0" stroke="#4E7A8A" stroke-width="5" fill="none"/>`; }
+  if (e.id === "yelamu") { mid = `<path d="M0 214q60-40 120-10t130-6 140 10V240H0z" fill="#7E9A6A"/>`; front = `<rect x="0" y="262" width="390" height="94" fill="#D9C79A"/><path d="M0 262q120-20 240-4t150-6V262z" fill="#D9C79A"/><path d="M150 236q40 10 80 0l-6 7q-34 7-68 0z" fill="#8A6A3C"/><g stroke="#6E8A4A" stroke-width="2">${Array.from({length: 12}, (_, i) => `<path d="M${10 + i * 8} 300v-${18 + (i * 7) % 14}"/>`).join("")}</g>`; }
+  return `<svg viewBox="0 0 390 356" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="s${e.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient></defs>
+  <rect width="390" height="356" fill="url(#s${e.id})"/><path d="M0 178q70-30 140-12t130-14 120 10V240H0z" fill="rgba(90,100,110,.45)"/><rect x="0" y="200" width="390" height="62" fill="${water}"/>${mid}${front}</svg>`;
+}
+$("#view").innerHTML = L.map((e, i) => scene(e).replace("<svg ", `<svg data-i="${i}" style="opacity:${i ? 0 : 1}" `)).join("");
+
+/* ---------- soil strip ---------- */
+const kept = new Set(store.get("kept", []));
+let note = store.get("note", "");
+function buildStrip() {
+  $("#strip").innerHTML = L.map((e, i) => `<div class="layer" style="background:${e.pat},${e.soil}"><span class="lab">${esc(e.name)} · ${esc(e.years)}</span>
+    ${e.id === "today" ? `<svg width="390" height="80" style="position:absolute;left:0;top:44px" aria-hidden="true"><path d="M0 30h390M0 52h390" stroke="#6E7E8A" stroke-width="9" opacity=".7"/><path d="M0 70h390" stroke="#B8862E" stroke-width="4" opacity=".6"/></svg>` : ""}
+    ${e.ship ? `<svg width="260" height="120" viewBox="0 0 260 120" style="position:absolute;left:60px;top:150px;opacity:.75" aria-hidden="true"><path d="M10 40h240l-30 60H40z" fill="#2A241E" stroke="#5A4A36" stroke-width="3"/><g stroke="#5A4A36" stroke-width="3">${[50, 90, 130, 170, 210].map(x => `<path d="M${x} 44v52"/>`).join("")}</g></svg>` : ""}
+    ${e.finds.map((f, j) => `<button class="find${f[4] ? " time" : ""}${kept.has(i + "." + j) ? " kept" : ""}" style="left:${f[0]}px;top:${f[1]}px" data-f="${i}.${j}" aria-label="${esc(f[2])}"><i></i></button>`).join("")}
+    ${e.id === "today" ? (note ? `<div class="note"><small>Your note, left on top</small>${esc(note)}</div>` : `<button class="leave" id="bLeave">+ Leave a note on top</button>`) : ""}
+  </div>`).join("");
+  document.querySelectorAll(".find").forEach(b => b.onclick = () => { if (!moved) openFind(b.dataset.f); });
+  const lv = $("#bLeave"); if (lv) lv.onclick = () => { if (!moved) openNote(); };
+  $("#badge").hidden = !kept.size; $("#badge").textContent = kept.size;
+}
+buildStrip();
+
+/* ---------- digging ---------- */
+let depth = 0, layer = 0, target = 0, moved = false, raf = 0;
+function setDepth(d, snap) {
+  depth = Math.max(0, Math.min(MAX, d)); if (snap) target = depth;
+  $("#strip").style.transform = `translateY(${-depth}px)`; $("#strip").style.setProperty("--d", -depth + "px");
+  const nl = Math.min(L.length - 1, Math.floor((depth + 160) / LH));
+  if (nl !== layer) { const down = nl > layer; layer = nl; onLayer(down); }
+  const k = depth / MAX, gh = $(".gauge").clientHeight;
+  $("#gFill").style.height = (k * gh) + "px"; $("#gKnob").style.top = (k * gh) + "px"; $("#gYr").style.top = (k * gh) + "px";
+  dustLevel = Math.min(1, Math.abs(d - lastD) / 30); lastD = d;
+}
+let lastD = 0, dustLevel = 0;
+function onLayer(down) {
+  const e = L[layer];
+  document.querySelectorAll("#view svg").forEach(s => s.style.opacity = +s.dataset.i === layer ? 1 : 0);
+  $("#eraN").textContent = e.name; $("#eraY").textContent = e.years; $("#gYr").textContent = e.years;
+  if (!RM) { const s = $("#soil"); s.classList.remove("thunk"); void s.offsetWidth; s.classList.add("thunk"); }
+  thunk(layer, down);
+  const last = layer === L.length - 1;
+  $("#bSurface").innerHTML = last ? `<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to today` : `<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Dig deeper`;
+}
+function glide(to) {
+  target = Math.max(0, Math.min(MAX, to)); cancelAnimationFrame(raf);
+  if (RM) return setDepth(target);
+  (function step() { const d = depth + (target - depth) * .14; setDepth(Math.abs(target - d) < .5 ? target : d); if (depth !== target) raf = requestAnimationFrame(step); })();
+}
+const soil = $("#soil"); let sy = 0, sd = 0, vel = 0, lt = 0, ly = 0;
+soil.addEventListener("pointerdown", e => { cancelAnimationFrame(raf); sy = ly = e.clientY; sd = depth; moved = false; vel = 0; lt = performance.now(); soil.classList.add("drag"); audioOn(); });
+soil.addEventListener("pointermove", e => { if (!soil.classList.contains("drag")) return; const dy = sy - e.clientY; if (!moved && Math.abs(dy) > 6) { moved = true; try { soil.setPointerCapture(e.pointerId); } catch (_) {} } const t = performance.now(); vel = (ly - e.clientY) / Math.max(1, t - lt); ly = e.clientY; lt = t; setDepth(sd + dy, true); if (moved) $("#hint").classList.add("off"); });
+const end = () => { if (!soil.classList.contains("drag")) return; soil.classList.remove("drag"); if (moved) glide(depth + vel * 220); setTimeout(() => moved = false, 0); };
+soil.addEventListener("pointerup", end); soil.addEventListener("pointercancel", end);
+soil.addEventListener("wheel", e => { e.preventDefault(); $("#hint").classList.add("off"); glide(target + e.deltaY); }, {passive: false});
+addEventListener("keydown", e => { if ($("#sheet").classList.contains("on") || $("#cmp").classList.contains("on")) { if (e.key === "Escape") closeAll(); return; } if (e.key === "ArrowDown") glide(target + 120); if (e.key === "ArrowUp") glide(target - 120); if (e.key.toLowerCase() === "c") openCmp(layer); });
+$("#bSurface").onclick = () => { audioOn(); $("#hint").classList.add("off"); glide(layer === L.length - 1 ? 0 : (layer + 1) * LH - 40); };
+
+/* ---------- sound: a soft thunk per layer, made in the browser ---------- */
+let ac = null;
+function audioOn() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } else if (ac.state === "suspended") ac.resume(); }
+function thunk(i, down) {
+  if (!ac) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(down ? 150 - i * 14 : 120 + i * 10, t); o.frequency.exponentialRampToValueAtTime(40, t + .25);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .3);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .32);
+}
+
+/* ---------- dust as you dig ---------- */
+const dc = $("#dust"), dx = dc.getContext("2d"); let parts = [];
+function sizeDust() { const r = $("#app").getBoundingClientRect(); dc.width = r.width; dc.height = r.height; }
+sizeDust(); addEventListener("resize", sizeDust);
+(function dust() {
+  if (!RM) {
+    dx.clearRect(0, 0, dc.width, dc.height);
+    if (dustLevel > .05 && parts.length < 120) for (let k = 0; k < 4; k++) parts.push({x: Math.random() * dc.width, y: 360 + Math.random() * 30, vx: (Math.random() - .5) * 1.2, vy: -Math.random() * 1.6, a: .7});
+    dustLevel *= .9;
+    parts = parts.filter(p => (p.a -= .012) > 0);
+    for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += .03; dx.fillStyle = `rgba(214,190,150,${p.a})`; dx.fillRect(p.x, p.y, 2.2, 2.2); }
+  }
+  requestAnimationFrame(dust);
+})();
+
+/* ---------- sheets ---------- */
+function openSheet(h) { $("#sheetBody").innerHTML = h; $("#scrim").classList.add("on"); $("#sheet").classList.add("on"); }
+function closeAll() { $("#scrim").classList.remove("on"); $("#sheet").classList.remove("on"); $("#cmp").classList.remove("on"); }
+$("#scrim").onclick = closeAll;
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1800); }
+function openFind(id) {
+  const [i, j] = id.split(".").map(Number), e = L[i], f = e.finds[j], k = kept.has(id);
+  openSheet(`<div class="k">${esc(e.name)} · ${esc(e.years)}${f[4] ? '<span class="tag">TIME</span>' : ""}</div><h2 id="sh">${esc(f[2])}</h2><p>${esc(f[3])}</p>
+    <div class="row"><button id="sKeep" class="${k ? "" : "pri"}">${k ? "Kept ✓" : "Keep this find"}</button><button id="sCmp">Compare with today</button></div>`);
+  $("#sKeep").onclick = () => { kept.has(id) ? kept.delete(id) : kept.add(id); store.set("kept", [...kept]); buildStrip(); toast(kept.has(id) ? "Added to your dig" : "Removed from your dig"); openFind(id); };
+  $("#sCmp").onclick = () => { closeAll(); openCmp(i); };
+}
+function openNote() {
+  openSheet(`<div class="k">Today · the top layer</div><h2 id="sh">Leave a note for later diggers</h2><p>What is this place like right now? Your note stays here, on top of everything below.</p>
+    <textarea id="nt" maxlength="160" placeholder="The fog rolled in at 4 pm and the clock still rang…">${esc(note)}</textarea><div class="row"><button class="pri" id="nSave">Leave it here</button></div>`);
+  $("#nSave").onclick = () => { note = $("#nt").value.trim(); store.set("note", note); buildStrip(); closeAll(); toast(note ? "Note left on top" : "Note removed"); };
+}
+$("#bDig").onclick = () => {
+  const items = [...kept].map(id => { const [i, j] = id.split(".").map(Number); return {id, i, f: L[i].finds[j]}; }).sort((a, b) => a.i - b.i);
+  openSheet(`<div class="k">My dig</div><h2 id="sh">${items.length ? items.length + " finds kept" : "Nothing kept yet"}</h2>${items.length ? `<ul>${items.map(x => `<li><button data-go="${x.id}"><b>${esc(x.f[2])}</b><span>${esc(L[x.i].years)}</span></button></li>`).join("")}</ul>` : `<p class="empty">Tap a glowing find and choose “Keep this find”.</p>`}${note ? `<p style="margin-top:16px"><b>Your note on top:</b> ${esc(note)}</p>` : ""}`);
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const i = +b.dataset.go.split(".")[0]; closeAll(); glide(i * LH); setTimeout(() => openFind(b.dataset.go), RM ? 0 : 700); });
+};
+$("#bInfo").onclick = () => openSheet(`<div class="k">About this prototype</div><h2 id="sh">Underfoot</h2>
+  <p>One place, the foot of Market Street on the San Francisco waterfront, shown as a slice of the ground. Drag up to dig down through six layers, from today back to the Yelamu shoreline. Tap the glowing finds; blue ones show how people told time.</p>
+  <p>This is an <b>example prototype</b> of concept 3 of 5 from the KAAL project, rebuilt from the written sketch for the project website. Pictures are simplified illustrations, not historical images.</p>`);
+
+/* ---------- compare: wipe between today and a layer ---------- */
+function openCmp(i) {
+  if (!i) i = 1;
+  $("#cmpT").textContent = `${L[i].name} vs today`; $("#cLbl").textContent = L[i].years;
+  $("#cNow").innerHTML = scene(L[0]); $("#cThen").innerHTML = scene(L[i]);
+  $("#pane").style.setProperty("--x", "50%"); $("#cmp").classList.add("on");
+}
+$("#bCmp").onclick = () => openCmp(layer); $("#cmpX").onclick = closeAll;
+const pane = $("#pane");
+const wipe = e => { const r = pane.getBoundingClientRect(); pane.style.setProperty("--x", Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)) + "%"); };
+pane.addEventListener("pointerdown", e => { pane.setPointerCapture(e.pointerId); wipe(e); pane.onpointermove = wipe; });
+pane.addEventListener("pointerup", () => pane.onpointermove = null);
+
+setDepth(0, true);
+</script>
+</body>
+</html>

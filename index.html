@@ -218,6 +218,7 @@ p{margin:0}
 .pl::before,.pl::after{content:"";position:absolute;left:7.5px;right:7.5px;top:12.25px;height:1.5px;background:var(--ink2);transition:transform .3s var(--ease)}
 .pl::after{transform:rotate(90deg)}
 details[open]>summary .pl::after{transform:rotate(0)}
+.idea-b .try{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px}.idea-b .try span{font:500 .72rem/1.3 var(--mono);letter-spacing:.03em;color:var(--ink3)}
 .idea-b{padding:0 0 24px 44px;font-size:1rem;line-height:1.6;color:var(--ink2);max-width:72ch;animation:ideaIn .45s var(--ease)}
 @keyframes ideaIn{from{opacity:0;transform:translateY(-6px)}}
 .why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,5vw,70px);margin-top:56px;align-items:start}
@@ -754,8 +755,13 @@ const ideas = [
   ["voyager", "Voyager", "A time-machine app: pick a period, watch a time-travel animation and arrive there. Each destination shows fun facts, and search jumps to any year or event. It was the most fun of all my ideas. But it was about what happened in the past, not about time itself."],
   ["kaal", "KAAL", "An interactive time machine for exploring how humanity, and especially Indian traditions, has understood time. The Time Machine visits 22 places from Mehrgarh to today, Cosmic turns the wheel of the yugas, and Cultural reads any day through the panchang. Every trip starts with a journey and ends in an exhibition about how people there kept time. It keeps Voyager’s thrill but puts my research question at the centre."]
 ];
+/* working versions of the sketches (path, button, note) */
+const TRY = {
+  under: ["concepts/underfoot/", "Try Underfoot →", "Example prototype, rebuilt from this sketch"],
+  kaal: ["app/", "Open KAAL →", ""]
+};
 $("#doors").innerHTML = ideas.map((d, i) => `<button class="door rv${i === 4 ? " chosen" : ""}" data-open="${i}"><span class="door-a">${doorArt[d[0]]}</span><span class="door-no">Sketch ${i + 1}${i === 4 ? " · chosen" : ""}</span><span class="door-t">${esc(d[1])}</span></button>`).join("");
-$("#ideaList").innerHTML = ideas.map((d, i) => `<details class="idea"${i === 4 ? " open" : ""} id="idea${i}"><summary><span class="n">${i + 1}</span><span class="t">${esc(d[1])}${i === 4 ? "<small>Chosen</small>" : ""}</span><span class="pl"></span></summary><div class="idea-b">${esc(d[2])}</div></details>`).join("");
+$("#ideaList").innerHTML = ideas.map((d, i) => `<details class="idea"${i === 4 ? " open" : ""} id="idea${i}"><summary><span class="n">${i + 1}</span><span class="t">${esc(d[1])}${i === 4 ? "<small>Chosen</small>" : ""}</span><span class="pl"></span></summary><div class="idea-b">${esc(d[2])}${TRY[d[0]] ? `<p class="try"><a class="btn pri" href="${TRY[d[0]][0]}" target="_blank" rel="noopener">${TRY[d[0]][1]}</a>${TRY[d[0]][2] ? `<span>${TRY[d[0]][2]}</span>` : ""}</p>` : ""}</div></details>`).join("");
 $$("[data-open]").forEach(b => b.onclick = () => { const d = $("#idea" + b.dataset.open); d.open = true; d.scrollIntoView({behavior: RM ? "auto" : "smooth", block: "center"}); });
 
 /* ---------- process: travel through the versions ---------- */
