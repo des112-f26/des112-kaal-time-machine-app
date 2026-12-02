@@ -508,36 +508,7 @@ details[open]>summary .pl::after{transform:rotate(0)}
 <section class="xb" id="app" data-stop="The app">
   <div class="wrap">
     <p class="x-kick rv">The app</p>
-    <h2 class="x-h rv">Step inside KAAL</h2>
-    <div class="appg">
-      <div class="rv">
-        <div class="phone" id="vidPhone"><i class="notch"></i>
-          <video id="vid" src="assets/kaal-demo.mp4" autoplay muted loop playsinline></video>
-          <div class="ph"><b>KAAL</b><span>The screen recording plays here.</span><small>Save it as assets/kaal-demo.mp4</small></div>
-        </div>
-        <p class="vcap">One journey: home, through the time machine to Babylon, and out into the cosmos.</p>
-      </div>
-      <div>
-        <p class="x-lead nodrop rv" style="margin-top:0">Choose a door. Travel to one of 22 destinations, from Mehrgarh around 7000 BCE to today, and each one opens like a museum exhibition: everyday life, how people kept time, objects to inspect.</p>
-        <div class="modes" id="modes"></div>
-        <div class="label-card rv">
-          <div class="lc-k">How sure can we be?</div>
-          <div class="lc-n">Every claim carries a label</div>
-          <div class="lc-t">KAAL never pretends to know more than the evidence allows. Each fact says where it stands.</div>
-          <div class="evs" id="evs"></div>
-        </div>
-        <div class="row rv" style="margin-top:26px">
-          <a class="btn pri" data-cfg="demoUrl" href="#">Try the live demo →</a>
-          <a class="btn" data-cfg="githubUrl" href="#">View on GitHub</a>
-        </div>
-        <div class="qr rv"><div id="qr">Add demoUrl</div><div><div style="font:500 1.3rem var(--serif)">On your phone?</div><div style="color:var(--ink2);font-size:.92rem">Scan to open KAAL.</div></div></div>
-      </div>
-    </div>
-
-    <div class="sub">The recording, second by second</div>
-    <div class="script"><ol id="script"></ol></div>
-
-    <div class="sub">Identity · icon explorations</div>
+    <div class="sub" style="margin-top:28px">Identity · icon explorations</div>
     <p class="x-sub rv">The name comes from the Sanskrit <i>kāla</i> (काल), time. The identity had to feel like dusk in a museum: old, warm and calm, yet clear at phone size.</p>
     <div class="idn" id="icons"></div>
     <div class="wm">
@@ -602,7 +573,6 @@ details[open]>summary .pl::after{transform:rotate(0)}
 <div id="journey" aria-hidden="true"><canvas id="jcv"></canvas><div class="flash" id="jflash"></div><div class="jstage" id="jstage">Departing · now</div><button class="jskip" id="jskip">Skip</button><div class="jy" id="jy">2026</div><div class="jt"><b>KAAL</b><div class="rule"></div><span>Arriving · live</span></div></div>
 <div id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
 /* ============ EDIT THESE ============ */
@@ -820,23 +790,6 @@ vTrack.addEventListener("pointerup", () => dragging = false);
 vTrack.addEventListener("keydown", e => { if (e.key === "ArrowRight") { setV(vi + 1); e.preventDefault(); } if (e.key === "ArrowLeft") { setV(vi - 1); e.preventDefault(); } });
 setV(0, false);
 const po = new IntersectionObserver(es => { if (es[0].isIntersecting) { setV(vi); po.disconnect(); } }, {threshold: .4}); po.observe($("#vPrompt"));
-
-/* ---------- the app ---------- */
-const modes = [
-  ["Time Machine", "22 destinations, from Mehrgarh (c. 7000 BCE) to today. Travel, then walk through the exhibition.", "linear-gradient(180deg,#5E4E72,#B8818A 62%,#E7B48E)", '<svg viewBox="0 0 100 170" preserveAspectRatio="xMidYMid slice"><circle cx="66" cy="110" r="8" fill="#FFF4E0"/><path d="M0 128 Q30 110 60 124 T100 118V170H0z" fill="#6E4E6A"/><path d="M0 150 Q40 136 100 148V170H0z" fill="#2E2234"/></svg>'],
-  ["Cosmic", "Turn the wheel of the four yugas and climb from one breath to the life of Brahmā.", "linear-gradient(180deg,#12173A,#2E3A6C)", '<svg viewBox="0 0 100 170" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#F2B48C" stroke-width="1.2"><circle cx="50" cy="96" r="30"/><circle cx="50" cy="96" r="20" stroke-dasharray="2 3"/><path d="M50 66v60M20 96h60M29 75l42 42M71 75l-42 42" opacity=".7"/></g><circle cx="50" cy="96" r="5" fill="#FFF7EC"/></svg>'],
-  ["Cultural", "Read any day through the panchang’s five limbs, then compare calendars and instruments.", "linear-gradient(180deg,#A9573A,#E39A62)", '<svg viewBox="0 0 100 170" preserveAspectRatio="xMidYMid slice"><circle cx="50" cy="92" r="18" fill="#FFF4E0"/><circle cx="58" cy="86" r="16" fill="#C9744A"/><path d="M0 140h100v30H0z" fill="#7A3A22" opacity=".6"/></svg>']
-];
-$("#modes").innerHTML = modes.map(m => `<div class="door mode rv"><span class="door-a" style="background:${m[2]}">${m[3]}</span><span class="door-t">${esc(m[0])}</span><p>${esc(m[1])}</p></div>`).join("");
-const EV = [["Documented","#3C7656"],["Attested","#3B6893"],["Scholarly estimate","#996720"],["Reconstructed","#73559E"],["Tradition","#A94E67"],["Computed","#2D7778"],["Contested","#AE4329"],["Not recoverable","#736E78"]];
-$("#evs").innerHTML = EV.map(e => `<span class="ev" style="--c:${e[1]}">${e[0]}</span>`).join("");
-const script = [["0:00–0:06","Open KAAL: the dusk landscape and three arched doors."],["0:06–0:12","Tap the Time Machine door."],["0:12–0:20","Swipe the destinations to Babylon, 568 BCE."],["0:20–0:30","Tap Travel: the years count back and the city appears."],["0:30–0:44","Scroll the exhibition: everyday life, then how Babylon kept time."],["0:44–0:54","Switch to Cosmic and turn the wheel of the yugas."],["0:54–1:00","Open Cultural and read today’s panchang."]];
-$("#script").innerHTML = script.map(s => `<li class="rv"><time>${s[0]}</time><span>${esc(s[1])}</span></li>`).join("");
-const vid = $("#vid");
-vid.addEventListener("error", () => $("#vidPhone").classList.add("empty"));
-setTimeout(() => { if (vid.readyState === 0) $("#vidPhone").classList.add("empty"); }, 2500);
-const qrBox = $("#qr");
-if (CONFIG.demoUrl && window.QRCode) { qrBox.textContent = ""; new QRCode(qrBox, {text: CONFIG.demoUrl, width: 88, height: 88, colorDark: "#2B2530", colorLight: "#FBF7EF"}); }
 
 /* identity */
 const icons = [
