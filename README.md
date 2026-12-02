@@ -15,7 +15,7 @@ app/           the KAAL app: a fixed 390×844 iPhone layout (index.html, motifs.
                apple-touch-icon.png for the Home Screen, manifest.webmanifest)
 concepts/      working versions of the earlier sketches (concepts/underfoot/ is an
                example prototype rebuilt from the written sketch)
-versions/      six earlier KAAL builds, saved along the way (1-kaal-first … 6-final-version)
+versions/      two earlier KAAL builds, saved along the way
 assets/        images and icons (assets/versions/ has a screenshot of every version)
 .nojekyll      tells GitHub Pages to serve the files as they are
 README.md      this file
