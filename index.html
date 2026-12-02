@@ -218,17 +218,22 @@ p{margin:0}
 .pl::before,.pl::after{content:"";position:absolute;left:7.5px;right:7.5px;top:12.25px;height:1.5px;background:var(--ink2);transition:transform .3s var(--ease)}
 .pl::after{transform:rotate(90deg)}
 details[open]>summary .pl::after{transform:rotate(0)}
-.vplay{margin-top:64px}
-.vgrid{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:28px 18px}
-.vc{display:flex;flex-direction:column;gap:4px;color:inherit;text-decoration:none}
-.vs{display:block;aspect-ratio:390/844;border-radius:22px;overflow:hidden;background:#11131f;box-shadow:0 0 0 1px rgba(255,247,236,.18),0 20px 40px -24px rgba(0,0,0,.8);margin-bottom:10px;transition:transform .35s var(--spring)}
+.vplay{margin-top:110px;padding-top:56px;border-top:1px solid rgba(255,247,236,.18)}
+.vplay .x-sub{max-width:52ch}
+.vgrid{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:56px 32px}
+@media(max-width:1100px){.vgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 28px}}
+@media(max-width:640px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 16px}}
+.vgrid li{display:flex}
+.vc{display:flex;flex-direction:column;width:100%;color:inherit;text-decoration:none}
+.vs{display:block;aspect-ratio:390/844;border-radius:24px;overflow:hidden;background:#11131f;box-shadow:0 0 0 1px rgba(255,247,236,.16),0 24px 48px -28px rgba(0,0,0,.9);margin-bottom:20px;transition:transform .35s var(--spring),box-shadow .35s}
 .vs img{width:100%;height:100%;object-fit:cover;display:block}
-a.vc:hover .vs{transform:translateY(-5px)}
-.vc .vn{font:500 .74rem/1 var(--mono);color:#F2B48C}
-.vc b{font:500 1.15rem/1.2 var(--serif)}
-.vc small{font:500 .7rem/1.3 var(--mono);letter-spacing:.03em;opacity:.7}
-.vc .vo{margin-top:6px;font:600 .84rem/1 var(--sans);color:#F2B48C}.vc .vo.off{color:inherit;opacity:.55;font-weight:500}
-@media(max-width:520px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}}
+a.vc:hover .vs{transform:translateY(-6px);box-shadow:0 0 0 1px rgba(242,180,140,.5),0 30px 56px -28px rgba(0,0,0,.95)}
+.vc .vn{font:500 .72rem/1 var(--mono);letter-spacing:.06em;color:#F2B48C}
+.vc b{font:500 1.25rem/1.2 var(--serif);margin-top:10px;text-wrap:balance}
+.vc small{font:500 .7rem/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;opacity:.6;margin-top:8px}
+.vc .vo{margin-top:auto;padding-top:16px;font:600 .86rem/1 var(--sans);color:#F2B48C}.vc .vo.off{color:inherit;opacity:.45;font-weight:500}
+a.vc:hover .vo{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:640px){.vs{border-radius:18px;margin-bottom:14px}.vc b{font-size:1.08rem;margin-top:8px}.vc small{font-size:.6rem;letter-spacing:.03em;margin-top:6px}.vc .vo{padding-top:12px}}
 .idea-b .try{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px}.idea-b .try span{font:500 .72rem/1.3 var(--mono);letter-spacing:.03em;color:var(--ink3)}
 .idea-b{padding:0 0 24px 44px;font-size:1rem;line-height:1.6;color:var(--ink2);max-width:72ch;animation:ideaIn .45s var(--ease)}
 @keyframes ideaIn{from{opacity:0;transform:translateY(-6px)}}
@@ -242,7 +247,8 @@ a.vc:hover .vs{transform:translateY(-5px)}
 .x-obs .x-kick{color:#F2B48C}
 .h-stars{position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(1.2px 1.2px at 8% 14%,#fff 50%,transparent),radial-gradient(1px 1px at 19% 32%,#fff 50%,transparent),radial-gradient(1.4px 1.4px at 31% 9%,#fff 50%,transparent),radial-gradient(1px 1px at 44% 24%,#fff 50%,transparent),radial-gradient(1.2px 1.2px at 57% 12%,#fff 50%,transparent),radial-gradient(1px 1px at 66% 36%,#fff 50%,transparent),radial-gradient(1.3px 1.3px at 78% 18%,#fff 50%,transparent),radial-gradient(1px 1px at 88% 30%,#fff 50%,transparent),radial-gradient(1.1px 1.1px at 94% 8%,#fff 50%,transparent),radial-gradient(1px 1px at 51% 46%,#fff 50%,transparent),radial-gradient(1px 1px at 12% 60%,#fff 50%,transparent),radial-gradient(1.2px 1.2px at 84% 66%,#fff 50%,transparent),radial-gradient(1px 1px at 38% 78%,#fff 50%,transparent),radial-gradient(1.1px 1.1px at 70% 88%,#fff 50%,transparent)}
 .tls{margin-top:48px}
-.tls-y{font:500 clamp(3rem,9vw,5.6rem)/1 var(--serif);letter-spacing:-.01em;color:#FCE3C8;min-height:1em}
+.tls-y{font:500 clamp(3rem,9vw,5.6rem)/1 var(--serif);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.01em;color:#FCE3C8;min-height:1em}
+.tls-y small{font-size:.3em;letter-spacing:.04em;opacity:.55;vertical-align:.9em;margin-left:.2em}
 .tls-t{font:500 .78rem/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:#F2B48C;margin-top:12px}
 .tls-track{position:relative;height:48px;margin-top:26px;cursor:ew-resize;touch-action:none;border-radius:8px}
 .tls-line,.tls-fill{position:absolute;left:0;top:23px;height:2px;border-radius:2px}
@@ -503,7 +509,7 @@ a.vc:hover .vs{transform:translateY(-5px)}
     <h2 class="x-h rv">Designing by writing</h2>
     <p class="x-sub rv">I described the app in words, generated a working version, tested it, then rewrote the words. Drag along the line, or use the arrow keys, to travel through the versions.</p>
     <div class="tls">
-      <div class="tls-y" id="vYear">v1</div>
+      <div class="tls-y" id="vYear">01<small> / 06</small></div>
       <div class="tls-t" id="vTitle">Chroma Clock</div>
       <div class="tls-track" id="vTrack" tabindex="0" role="slider" aria-label="Version" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><i class="tls-line"></i><i class="tls-fill" id="vFill"></i><i class="tls-cur" id="vCur"></i></div>
       <div class="tls-ends"><span>First prompt</span><span>The app in the demo</span></div>
@@ -514,11 +520,12 @@ a.vc:hover .vs{transform:translateY(-5px)}
     </div>
     <p class="x-think rv">Writing forced me to decide what the app was <i>for</i> before deciding how it looked. When a version failed, the prompt was usually too vague, not the tool.</p>
     <div class="vplay">
-      <h3 class="x-h3 rv">Every version</h3>
-      <p class="x-sub rv">Everything begins as something else, and KAAL was no different. This is how it evolved, from the first Chroma Clock designs to the app in the demo. The early designs were mockups, so they appear as screenshots. Each KAAL build can be opened and played.</p>
+      <p class="x-kick rv">Evolution</p>
+      <h3 class="x-h rv">Every version</h3>
+      <p class="x-sub rv">Everything begins from something, and KAAL was no different. This is the evolution of what became KAAL, from the first designs to the app in the demo.</p>
       <ol class="vgrid">
         <li class="rv"><div class="vc"><span class="vs"><img src="assets/versions/a1-main.jpg" alt="Screenshot of Ambient Time" loading="lazy" width="520" height="1126"></span><span class="vn">01</span><b>Ambient Time</b><small>Chroma Clock design · Nov 3</small><span class="vo off">Design only</span></div></li>
-        <li class="rv"><div class="vc"><span class="vs"><img src="assets/versions/a2-main.jpg" alt="Screenshot of Ambient Time · Hourglow" loading="lazy" width="520" height="1126"></span><span class="vn">02</span><b>Ambient Time · Hourglow</b><small>Chroma Clock design · Nov 9</small><span class="vo off">Design only</span></div></li>
+        <li class="rv"><div class="vc"><span class="vs"><img src="assets/versions/a2-main.jpg" alt="Screenshot of Hourglow" loading="lazy" width="520" height="1126"></span><span class="vn">02</span><b>Hourglow</b><small>Chroma Clock design · Nov 9</small><span class="vo off">Design only</span></div></li>
         <li class="rv"><a class="vc" href="versions/2-explore-time/" target="_blank" rel="noopener"><span class="vs"><img src="assets/versions/2-explore-time.jpg" alt="Screenshot of Explore Time Beyond the Clock" loading="lazy" width="520" height="1126"></span><span class="vn">03</span><b>Explore Time Beyond the Clock</b><small>Nov 23</small><span class="vo">Open →</span></a></li>
         <li class="rv"><a class="vc" href="versions/3-cinematic/" target="_blank" rel="noopener"><span class="vs"><img src="assets/versions/3-cinematic.jpg" alt="Screenshot of A Cinematic Universe of Time" loading="lazy" width="520" height="1126"></span><span class="vn">04</span><b>A Cinematic Universe of Time</b><small>Nov 30</small><span class="vo">Open →</span></a></li>
         <li class="rv"><a class="vc" href="app/" target="_blank" rel="noopener"><span class="vs"><img src="assets/versions/7-app.jpg" alt="Screenshot of The app in the demo" loading="lazy" width="520" height="1126"></span><span class="vn">05</span><b>The app in the demo</b><small>Final · Dec 1</small><span class="vo">Open →</span></a></li>
@@ -531,7 +538,8 @@ a.vc:hover .vs{transform:translateY(-5px)}
 <section class="xb" id="app" data-stop="The app">
   <div class="wrap">
     <p class="x-kick rv">The app</p>
-    <div class="sub" style="margin-top:28px">Identity · icon explorations</div>
+    <h2 class="x-h rv">How KAAL looks</h2>
+    <div class="sub" style="margin-top:48px">Identity · icon explorations</div>
     <p class="x-sub rv">The name comes from the Sanskrit <i>kāla</i> (काल), time. The identity had to feel like dusk in a museum: old, warm and calm, yet clear at phone size.</p>
     <div class="idn" id="icons"></div>
     <div class="wm">
@@ -800,7 +808,7 @@ const vTrack = $("#vTrack");
 vTrack.insertAdjacentHTML("beforeend", vers.map((_, i) => `<i class="tls-dot" style="left:${i / (vers.length - 1) * 100}%"></i>`).join(""));
 function setV(i, type = true) {
   vi = Math.max(0, Math.min(vers.length - 1, i)); const v = vers[vi], pct = vi / (vers.length - 1) * 100;
-  $("#vYear").textContent = "v" + (vi + 1); $("#vTitle").textContent = v[0];
+  $("#vYear").innerHTML = String(vi + 1).padStart(2, "0") + `<small> / ${String(vers.length).padStart(2, "0")}</small>`; $("#vTitle").textContent = v[0];
   $("#vFill").style.width = pct + "%"; $("#vCur").style.left = pct + "%";
   $$(".tls-dot", vTrack).forEach((d, k) => { d.classList.toggle("on", k <= vi); d.classList.toggle("now", k === vi); });
   vTrack.setAttribute("aria-valuenow", vi + 1);
