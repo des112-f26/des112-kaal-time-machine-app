@@ -7,6 +7,10 @@
 <meta name="description" content="KAAL — explore how humanity has understood, measured and imagined time.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="KAAL">
+<meta name="application-name" content="KAAL">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>KAAL — Time Machine</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
@@ -38,12 +42,12 @@ svg{display:block}
 #stage{position:fixed;inset:0}
 #device{position:relative;width:100%;height:100%}
 #app{position:absolute;inset:0;overflow:hidden;background:var(--paper);isolation:isolate}
-html.framed,html.framed body{overflow:auto;background:radial-gradient(120% 80% at 50% 0%,#F4E3CF 0%,#E9D5C3 45%,#D9C3B8 100%)}
-html.framed #stage{position:static;min-height:100vh;display:flex;align-items:center;justify-content:center;gap:56px;padding:28px}
+/* desktop page around the app: plain white, customise freely */
+html.framed,html.framed body{overflow:auto;background:#FFFFFF}
+html.framed #stage{position:static;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px}
 html.framed #device{width:390px;height:844px;flex:none}
-html.framed #app{border-radius:46px;box-shadow:0 40px 80px -30px rgba(60,30,40,.45),0 0 0 10px #1F1B22,0 0 0 11px #3A3340;--st:52px;--sb:22px}
+html.framed #app{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 24px 60px -24px rgba(0,0,0,.25);--st:52px;--sb:22px}
 .aside{display:none;max-width:300px;color:#4A3B40}
-html.framed .aside{display:block}
 .aside h1{font:500 3.4rem/1 var(--serif)}.aside h1 span{font-family:var(--deva);font-size:1.4rem;margin-left:8px;color:var(--accent)}
 .aside p{margin-top:14px;font-size:.95rem;line-height:1.55;color:#5E4D52}.aside .small{font-size:.8rem;margin-top:22px;color:#7A686C}
 
@@ -1177,7 +1181,6 @@ html.framed .x-hero{min-height:844px}
 </head>
 <body>
 <div id="stage">
-  <aside class="aside" aria-hidden="true"><h1>KAAL<span>काल</span></h1><p>An interactive time machine for exploring how humanity has understood, measured and imagined time — from Mohenjo-daro to the caesium atom.</p><p class="small">Best on a phone: open this page there and add it to your home screen. On a computer, use the device on the right.</p></aside>
   <div id="device"><div id="app">
     <main class="view" id="v-home" aria-label="Home"></main>
     <main class="view" id="v-travel" aria-label="Time Machine"></main>
@@ -5029,7 +5032,9 @@ function applySettings() { store.set("set", SET); html.style.setProperty("--fs",
 
 /* ---------- boot ---------- */
 function boot() {
-  const DESK = matchMedia("(min-width: 600px) and (min-height: 700px)"); if (DESK.matches && !matchMedia("(display-mode: standalone)").matches) html.classList.add("framed");
+  const DESK = matchMedia("(min-width: 600px) and (min-height: 700px), (min-width: 600px) and (hover: hover) and (pointer: fine)"), SOLO = matchMedia("(display-mode: standalone)");
+  const frame = () => { const f = DESK.matches && !SOLO.matches; if (html.classList.contains("framed") !== f) { html.classList.toggle("framed", f); setTimeout(() => SCENES.resizeAll(), 60); } };
+  frame(); DESK.addEventListener("change", frame);
   applySettings();
   $("#tabbar").innerHTML = [["home", "Home"], ["travel", "Time Machine"], ["cosmic", "Cosmic"], ["cultural", "Cultural"]].map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" data-tabk="${k}" aria-selected="${k === "home"}">${I[k === "travel" ? "machine" : k]}<span>${n}</span></button>`).join("");
   HOME.mount(); TRAVEL.mount(); showTab("home");

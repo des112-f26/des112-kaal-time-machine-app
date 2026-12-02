@@ -1,0 +1,13 @@
+{
+  "name": "KAAL — Time Machine",
+  "short_name": "KAAL",
+  "description": "Explore how humanity has understood, measured and imagined time.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F0E4",
+  "theme_color": "#F7F0E4",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

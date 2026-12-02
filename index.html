@@ -305,34 +305,22 @@ details[open]>summary .pl::after{transform:rotate(0)}
 .sub::after{content:"";flex:1;height:1px;background:var(--line2)}
 
 /* locked door + secret */
-.lock{display:grid;grid-template-columns:180px minmax(0,1fr);gap:28px;align-items:center;margin-top:80px;padding-top:36px;border-top:1px solid var(--line2)}
-@media(max-width:560px){.lock{grid-template-columns:minmax(0,1fr)}}
-.lockdoor{position:relative;height:240px;border-radius:999px 999px 14px 14px;overflow:hidden;background:linear-gradient(180deg,#1B1F3E,#3B4478 55%,#B9808F);box-shadow:0 22px 36px -22px rgba(43,37,48,.6);transition:transform .5s var(--spring)}
-.lockdoor:hover{transform:translateY(-4px)}
+.lock{display:grid;grid-template-columns:300px minmax(0,1fr);gap:44px;align-items:center;margin-top:80px;padding-top:36px;border-top:1px solid var(--line2)}
+@media(max-width:700px){.lock{grid-template-columns:minmax(0,1fr);gap:26px;text-align:center}.lock .lockdoor{width:min(100%,290px);margin:0 auto}}
+.lockdoor{position:relative;width:100%;height:400px;border-radius:999px 999px 14px 14px;overflow:hidden;background:linear-gradient(180deg,#1B1F3E,#3B4478 55%,#B9808F);box-shadow:0 22px 36px -22px rgba(43,37,48,.6);transition:transform .5s var(--spring)}
+.lockdoor:hover{transform:translateY(-6px)}
+.lockdoor:hover .leaf{transform:perspective(600px) rotateY(-10deg)}
+.lockdoor .dl{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:2;white-space:nowrap;padding:12px 22px;border-radius:24px;background:#FFF7EC;color:#2B2530;font:600 .95rem/1 var(--sans);box-shadow:0 10px 24px -10px rgba(0,0,0,.55);transition:opacity .3s}
+.lockdoor[data-t="3"] .dl{opacity:0}
 .lockdoor svg{position:absolute;inset:0;width:100%;height:100%}
 .lockdoor .leaf{position:absolute;inset:0;background:linear-gradient(90deg,#2B2530,#3A3340);transform-origin:0 50%;transition:transform .8s var(--ease)}
-.lockdoor .leaf::after{content:"";position:absolute;right:16px;top:55%;width:8px;height:8px;border-radius:50%;background:#D9973C}
+.lockdoor .leaf::after{content:"";position:absolute;right:22px;top:52%;width:12px;height:12px;border-radius:50%;background:#D9973C}
 .lockdoor[data-t="1"] .leaf{transform:perspective(500px) rotateY(-18deg)}
 .lockdoor[data-t="2"] .leaf{transform:perspective(500px) rotateY(-42deg)}
-.lockdoor[data-t="3"] .leaf{transform:perspective(500px) rotateY(-88deg)}
+.lockdoor[data-t="3"] .leaf{transform:perspective(600px) rotateY(-92deg)}
 .pips{display:flex;gap:6px;margin-top:12px}
 .pips i{width:20px;height:3px;border-radius:2px;background:var(--line2);transition:background .3s}
 .pips i.on{background:var(--accent)}
-#secret{display:none;background:linear-gradient(180deg,#2A2232 0%,#3B4478 40%,#B9808F 80%,#E9B18E 100%);color:#FFF7EC;--ink:#FFF7EC;--ink2:rgba(255,247,236,.82);--ink3:rgba(255,247,236,.6);--line2:rgba(255,247,236,.25)}
-#secret.open{display:block;animation:arrive 1.4s var(--ease) both}
-@keyframes arrive{from{opacity:0;filter:blur(12px)}}
-#secret .x-kick{color:#F6CFA6}
-#secret .phone{box-shadow:0 50px 90px -30px rgba(20,10,30,.7),0 0 0 10px #1F1B22,0 0 0 11px #3A3340}
-.steps{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--line2)}
-.steps button{width:100%;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:13px 0;border-bottom:1px solid var(--line2);font-size:1rem;color:var(--ink2);transition:color .3s}
-.steps i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:500 .72rem/1 var(--mono);font-style:normal;box-shadow:inset 0 0 0 1px var(--line2);transition:all .3s}
-.steps .done{color:var(--ink3)}
-.steps .done i{background:rgba(255,247,236,.25);box-shadow:none}
-.steps .now{color:#FFF7EC;font-weight:500}
-.steps .now i{background:#FFF7EC;color:#2B2530;box-shadow:0 0 0 5px rgba(255,247,236,.18)}
-#secret .btn{background:rgba(255,247,236,.14);color:#FFF7EC;box-shadow:inset 0 0 0 1px rgba(255,247,236,.4)}
-#secret .btn.pri{background:#FFF7EC;color:#2B2530}
-
 /* journey overlay */
 #journey{position:fixed;inset:0;z-index:100;background:#2A2436;display:none;transition:opacity .5s}
 #journey.on{display:block}
@@ -364,7 +352,7 @@ details[open]>summary .pl::after{transform:rotate(0)}
 .credits b{display:block;font:500 .7rem/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px}
 .credits div{font-size:.92rem;color:var(--ink2)}
 .onward{position:relative;background:linear-gradient(180deg,#F7F0E4 0%,#E9B18E 55%,#B9808F 100%);padding:clamp(80px,10vw,130px) var(--gx) 60px;overflow:hidden}
-.corr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px}
+.corr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:30px}
 @media(max-width:700px){.corr{grid-template-columns:minmax(0,1fr)}}
 .corr a{display:flex;flex-direction:column;gap:6px;border-radius:14px;padding:20px;background:rgba(251,247,239,.85);box-shadow:0 14px 30px -20px rgba(40,20,30,.6);color:var(--ink);transition:transform .35s var(--spring)}
 .corr a:hover{transform:translateY(-5px)}
@@ -561,45 +549,20 @@ details[open]>summary .pl::after{transform:rotate(0)}
     <div class="sw" id="sw"></div>
 
     <div class="lock rv" id="lock">
-      <button class="lockdoor" id="lockDoor" data-t="0" aria-label="Knock three times to open the final stop">
-        <svg viewBox="0 0 180 240" aria-hidden="true"><circle cx="90" cy="120" r="22" fill="#FCE3C8" opacity=".9"/><path d="M0 190 Q45 160 90 178 T180 170 V240 H0z" fill="#2B2530" opacity=".55"/></svg>
+      <button class="lockdoor" id="lockDoor" data-t="0" aria-label="Open the door and travel into the KAAL app">
+        <svg viewBox="0 0 180 240" preserveAspectRatio="none" aria-hidden="true"><circle cx="90" cy="120" r="22" fill="#FCE3C8" opacity=".9"/><path d="M0 190 Q45 160 90 178 T180 170 V240 H0z" fill="#2B2530" opacity=".55"/></svg>
         <span class="leaf"></span>
+        <span class="dl">Open the door →</span>
       </button>
       <div>
-        <p class="x-kick">Stop 8 · a locked door</p>
-        <h3 class="x-h3" id="lockH" style="margin-top:6px">There’s one more stop.</h3>
-        <p class="x-sub" id="lockP" style="margin-top:8px">Knock three times to travel there.</p>
-        <div class="pips" id="pips"><i></i><i></i><i></i></div>
+        <p class="x-kick">The last door</p>
+        <h3 class="x-h3" style="margin-top:6px">Step through into KAAL.</h3>
+        <p class="x-sub" style="margin-top:8px">Open the door to travel back through time and arrive in the live app.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- SECRET -->
-<section class="xb" id="secret" data-stop="The final journey" aria-label="The final journey">
-  <div class="wrap">
-    <p class="x-kick">Stop 8 · The final journey</p>
-    <h2 class="x-h">You found the last stop.</h2>
-    <p class="x-sub">This is KAAL, live. Everything on this page led here.</p>
-    <div class="appg">
-      <div>
-        <div class="phone" id="livePhone"><i class="notch"></i>
-          <iframe id="live" title="KAAL live demo" loading="lazy"></iframe>
-          <div class="ph"><b>KAAL</b><span>Add your live demo link in CONFIG to show the app here.</span></div>
-        </div>
-        <div class="row" style="justify-content:center;margin-top:24px"><a class="btn pri" data-cfg="demoUrl" href="#">Open KAAL full screen →</a></div>
-      </div>
-      <div>
-        <h3 class="x-h3">Take the journey with me</h3>
-        <p class="x-sub" style="margin-top:6px">Tap each step as you show it.</p>
-        <ol class="steps" id="steps"></ol>
-        <div class="row" style="margin-top:22px"><button class="btn" id="resetSteps">Start again</button><a class="btn" href="#reflection">On to the reflection ↓</a></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 7 REFLECTION -->
 <section class="xb x-paper2" id="reflection" data-stop="Reflection">
   <div class="wrap">
     <p class="x-kick rv">Reflection and credits</p>
@@ -626,7 +589,6 @@ details[open]>summary .pl::after{transform:rotate(0)}
     <div class="corr">
       <a data-cfg="demoUrl" href="#"><span class="k">The app</span><span class="n">Live demo</span><span class="go">Open →</span></a>
       <a data-cfg="githubUrl" href="#"><span class="k">The code</span><span class="n">GitHub repo</span><span class="go">Open →</span></a>
-      <a data-cfg="arenaUrl" href="#"><span class="k">The research</span><span class="n">Are.na board</span><span class="go">Open →</span></a>
     </div>
     <div class="foot">
       <div class="b">KAAL<button id="glyph" aria-label="काल">काल</button></div>
@@ -637,7 +599,7 @@ details[open]>summary .pl::after{transform:rotate(0)}
 </main>
 
 <div id="viewer" role="dialog" aria-modal="true" aria-label="Image"><img id="vImg" alt=""><p id="vCap"></p></div>
-<div id="journey" aria-hidden="true"><canvas id="jcv"></canvas><div class="flash" id="jflash"></div><div class="jstage" id="jstage">Departing · now</div><button class="jskip" id="jskip">Skip</button><div class="jy" id="jy">2026</div><div class="jt"><b>The final journey</b><div class="rule"></div><span>KAAL · live</span></div></div>
+<div id="journey" aria-hidden="true"><canvas id="jcv"></canvas><div class="flash" id="jflash"></div><div class="jstage" id="jstage">Departing · now</div><button class="jskip" id="jskip">Skip</button><div class="jy" id="jy">2026</div><div class="jt"><b>KAAL</b><div class="rule"></div><span>Arriving · live</span></div></div>
 <div id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -888,29 +850,15 @@ const pal = [["Paper","#F7F0E4","#2B2530"],["Ink","#2B2530","#F7F0E4"],["Terraco
 $("#sw").innerHTML = pal.map(p => `<button class="rv" style="background:${p[1]};color:${p[2]}" data-hex="${p[1]}">${esc(p[0])}<small>${p[1]}</small></button>`).join("");
 $$("#sw button").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.hex); toast("Copied " + b.dataset.hex); } catch (e) { toast(b.dataset.hex); } });
 
-/* ---------- the final journey ---------- */
-const steps = ["Open KAAL: three arched doors at dusk", "Tap the Time Machine door", "Pick a destination: Babylon, 568 BCE", "Travel: watch the years count back", "Scroll the exhibition and its time chapter", "Turn the wheel of the yugas in Cosmic", "Read today’s panchang in Cultural", "Search for anything: a year, a place, an idea"];
-let cur = 0;
-function drawSteps() {
-  $("#steps").innerHTML = steps.map((s, i) => `<li><button class="${i < cur ? "done" : i === cur ? "now" : ""}" data-i="${i}"><i>${i < cur ? "✓" : i + 1}</i><span>${esc(s)}</span></button></li>`).join("");
-  $$("#steps button").forEach(b => b.onclick = () => { const i = +b.dataset.i; cur = i === cur ? i + 1 : i; drawSteps(); });
-}
-drawSteps(); $("#resetSteps").onclick = () => { cur = 0; drawSteps(); };
-
-const sec = $("#secret");
-let opened = false, jCancel = null;
-function finishOpen() {
-  sec.classList.add("open"); so.observe(sec);
-  if (CONFIG.demoUrl) $("#live").src = CONFIG.demoUrl; else $("#livePhone").classList.add("empty");
-  $("#lockH").textContent = "The door is open."; $("#lockP").textContent = "The final journey is just below.";
-  if (location.hash !== "#secret") history.replaceState(null, "", "#secret");
-  setTimeout(() => sec.scrollIntoView({behavior: RM ? "auto" : "smooth"}), 60);
-}
-function revealSecret(animate = true) {
-  if (opened) { sec.scrollIntoView({behavior: "smooth"}); return; }
-  opened = true;
-  if (!animate || RM) return finishOpen();
-  journey(finishOpen);
+/* ---------- the last door: journey into the app ---------- */
+let opening = false, jCancel = null;
+function openDoor() {
+  if (opening) return;
+  if (!CONFIG.demoUrl) { toast("Add demoUrl in CONFIG at the bottom of index.html"); return; }
+  opening = true;
+  const go = () => { location.href = CONFIG.demoUrl; };
+  $("#lockDoor").dataset.t = 3;
+  setTimeout(() => RM ? go() : journey(go), RM ? 300 : 750);
 }
 function journey(done) {
   const J = $("#journey"), c = $("#jcv"), x = c.getContext("2d"), yEl = $("#jy"), st = $("#jstage"), fl = $("#jflash");
@@ -947,20 +895,20 @@ function journey(done) {
 }
 $("#jskip").onclick = () => jCancel && jCancel();
 
-let knocks = 0;
-$("#lockDoor").onclick = () => {
-  knocks = Math.min(3, knocks + 1); $("#lockDoor").dataset.t = knocks;
-  $$("#pips i").forEach((p, i) => p.classList.toggle("on", i < knocks));
-  if (knocks === 3) setTimeout(() => revealSecret(), 800);
-};
-$("#glyph").onclick = () => revealSecret();
+$("#lockDoor").onclick = openDoor;
+$("#glyph").onclick = openDoor;
 addEventListener("keydown", e => {
   if (e.target.closest("input,textarea,[role=slider]")) return;
   if (e.key === "Escape") $("#viewer").classList.remove("on");
-  if (e.key.toLowerCase() === "k" && !e.metaKey && !e.ctrlKey && !e.altKey) revealSecret();
+  if (e.key.toLowerCase() === "k" && !e.metaKey && !e.ctrlKey && !e.altKey) openDoor();
 });
-if (location.hash === "#secret") revealSecret(false);
-addEventListener("hashchange", () => { if (location.hash === "#secret") revealSecret(); });
+if (location.hash === "#secret") setTimeout(() => $("#lock").scrollIntoView(), 300);
+/* coming back from the app (browser Back): reset the door and overlay */
+addEventListener("pageshow", e => {
+  if (!e.persisted) return;
+  opening = false; $("#lockDoor").dataset.t = 0;
+  $("#journey").classList.remove("on", "out", "reveal");
+});
 
 addEventListener("resize", paintPC); paintPC(); watch();
 }

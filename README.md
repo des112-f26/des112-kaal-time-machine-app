@@ -10,7 +10,8 @@ KAAL (काल, "time") is a UX design project about how people from different 
 ## Folder structure
 ```
 index.html     the website (served by GitHub Pages)
-app/           the KAAL app itself (index.html, motifs.js, img/)
+app/           the KAAL app: a fixed 390×844 iPhone layout (index.html, motifs.js, img/,
+               apple-touch-icon.png for the Home Screen, manifest.webmanifest)
 assets/        images and icons (add the screen recording as assets/kaal-demo.mp4)
 .nojekyll      tells GitHub Pages to serve the files as they are
 README.md      this file
