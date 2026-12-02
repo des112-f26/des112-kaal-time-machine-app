@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05060a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KAAL">
+<meta name="description" content="KAAL — a cinematic universe of time: civilizations, calendars, instruments and the ways humanity has understood time.">
+<title>KAAL — A Cinematic Universe of Time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&family=Noto+Serif+Devanagari:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/kaal.css">
+<script>(function(){var d=document.documentElement,s=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;function f(){var q=innerWidth>=520&&innerHeight>=600&&!s;d.classList.toggle("framed",q);if(q){var k=Math.min(1,(innerHeight-40)/844,(innerWidth-40)/390);d.style.setProperty("--ds",k.toFixed(3))}}f();addEventListener("resize",f)})();</script>
+</head>
+<body>
+<div id="stage">
+  <aside class="aside" aria-hidden="true">
+    <div class="a-w">KAAL</div>
+    <div class="a-d">काल</div>
+    <p>A cinematic universe of time — twenty-one worlds, eighteen calendars, nine instruments and the ideas people have used to understand time.</p>
+    <p>Every claim carries a label that says how we know it: documented, attested, estimated, reconstructed, traditional, computed, contested or not recoverable.</p>
+    <div class="a-k">Designed as an iPhone app<br><b>/</b> search &nbsp; <b>Esc</b> close &nbsp; <b>← →</b> move in time</div>
+  </aside>
+  <div id="device"><div id="app">
+
+    <section class="view" id="v-universe" aria-label="Universe">
+      <canvas id="cosmos" aria-hidden="true"></canvas>
+      <div class="u-top">
+        <div class="u-mark">KAAL<small>काल</small></div>
+        <span class="sp"></span>
+        <button class="ib" data-act="search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+        <button class="ib" data-go="saved" aria-label="Saved and recent"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+        <button class="ib" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+      </div>
+      <div class="u-labels" id="uLabels"></div>
+      <div class="u-intro">
+        <div class="ud">काल</div>
+        <h1 class="uw">KAAL</h1>
+        <p class="ut">Explore time beyond the clock.</p>
+        <button class="btn gold ue" id="uEnter">Enter the universe</button>
+      </div>
+      <div class="u-foot" id="uFoot"></div>
+    </section>
+
+    <section class="view" id="v-worlds" aria-label="Civilizations"></section>
+    <section class="view" id="v-world" aria-label="World"></section>
+    <section class="view" id="v-timeline" aria-label="Human history"></section>
+    <section class="view" id="v-atlas" aria-label="Historical atlas"></section>
+    <section class="view" id="v-time" aria-label="The nature of time"></section>
+    <section class="view" id="v-ideas" aria-label="Philosophies of time"></section>
+    <section class="view" id="v-calendars" aria-label="Calendars of the world"></section>
+    <section class="view" id="v-instruments" aria-label="Instruments of time"></section>
+    <section class="view" id="v-saved" aria-label="Saved"></section>
+    <section class="view" id="v-sources" aria-label="Sources"></section>
+
+    <nav id="nav" class="hide" aria-label="Main">
+      <button data-go="universe" aria-label="Universe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6" transform="rotate(-20 12 12)"/><circle cx="19.5" cy="7" r="1"/></svg>Universe</button>
+      <button data-go="worlds" aria-label="Civilizations"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l3-2 3 2v10M13 20V6l3-3 3 3v14M8 13v2M16 9v2M16 13v2"/></svg>Worlds</button>
+      <button data-go="timeline" aria-label="Timeline"><svg viewBox="0 0 24 24"><path d="M2 12h20"/><circle cx="6" cy="12" r="1.6"/><circle cx="13" cy="12" r="2.4"/><circle cx="19" cy="12" r="1.2"/><path d="M13 5v3M13 16v3"/></svg>Timeline</button>
+      <button data-go="atlas" aria-label="Atlas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Atlas</button>
+      <button data-go="time" aria-label="The nature of time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 3v3M21 12h-3M12 12l2.5-3"/></svg>Time</button>
+    </nav>
+
+    <div id="warp" aria-hidden="true"></div>
+    <div class="scrim" id="scrim"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+      <div class="grab"></div>
+      <div class="sh-h"><div class="t" id="sheetT"></div><button class="ib" id="sheetX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="sh-b" id="sheetB"></div>
+    </div>
+    <div id="search" role="dialog" aria-modal="true" aria-label="Search">
+      <div class="s-top">
+        <label class="s-field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sIn" type="search" placeholder="Worlds, people, events, ideas…" autocomplete="off" enterkeyhint="search" aria-label="Search KAAL"></label>
+        <button class="link" id="sX">Cancel</button>
+      </div>
+      <div class="s-res" id="sRes" aria-live="polite"></div>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div></div>
+</div>
+<script src="js/worlds.js"></script>
+<script src="js/knowledge.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/universe.js"></script>
+<script src="js/core.js"></script>
+<script src="js/home.js"></script>
+<script src="js/world.js"></script>
+<script src="js/explore.js"></script>
+<script src="js/timeviews.js"></script>
+<script>KAAL.app.boot();</script>
+</body>
+</html>

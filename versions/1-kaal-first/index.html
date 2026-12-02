@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Tiro+Devanagari+Sanskrit&display=swap">
+<style>
+/*
+VOICE: a museum instrument at night: calm, exact, a little mysterious; few hues, fine engraving, air.
+IDEA: a brass-and-glass time instrument whose every ring is live data, not ornament.
+PICTURE: the central dial (Sun and Moon among 27 nakshatras, 60 ghatikas from sunrise at Ujjain, a local clock, the Moon's phase).
+COLOUR and TYPE: navy night ground, charcoal panels, muted gold and antique bronze, parchment text, steel for computed values; Cormorant Garamond engraved display, IBM Plex Sans and Mono for instrument readouts, Tiro Devanagari for Sanskrit.
+LAYOUT: one full-bleed instrument per screen, content to 1280px, stacking to dial, controls, readouts below 700px.
+*/
+:root{color-scheme:dark;--night:#090f1b;--deep:#0d1525;--panel:#111a2b;--panel2:#152035;--line:#26324a;--line2:#3a4763;
+--gold:#c9a65e;--gold-hi:#e6cb8b;--bronze:#a8743f;--parch:#ece2cb;--parch2:#c4b99f;--mute:#9a978d;--steel:#8fb2d2;--ink:#05080f;
+--disp:'Cormorant Garamond',Cormorant,'Iowan Old Style',Georgia,serif;--sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;--dev:'Tiro Devanagari Sanskrit','Noto Serif Devanagari','Kohinoor Devanagari',serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--parch);font:16px/1.55 var(--sans);overflow-x:clip;min-height:100vh}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main,header.bar{position:relative;z-index:1}
+a{color:var(--gold-hi);text-underline-offset:3px}a:hover{color:var(--parch)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px;border-radius:4px}
+h1,h2,h3{font-family:var(--disp);font-weight:600;line-height:1.05;margin:0;text-wrap:balance;color:var(--parch)}
+h1{font-size:clamp(38px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px)}h3{font-size:22px;line-height:1.2}
+p{margin:0 0 .8em}
+.dev{font-family:var(--dev);font-weight:400}
+.mono{font-family:var(--mono)}
+.lbl{font-size:13px;color:var(--parch2);letter-spacing:.01em}
+.muted{color:var(--parch2)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(28px,4vw,56px) 0}
+.rule{border:0;border-top:1px solid var(--line);margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* bar */
+.bar{position:sticky;top:0;z-index:20;background:rgba(9,15,27,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap;padding-block:6px}
+.mark{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--parch);margin-right:auto}
+.mark b{font:600 26px/1 var(--disp);letter-spacing:.08em}.mark .dev{font-size:22px;color:var(--gold)}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;text-decoration:none;color:var(--parch2);font-size:15px}
+.nav a:hover{color:var(--parch);background:var(--panel)}
+.nav a[aria-current=page]{color:var(--ink);background:var(--gold)}
+.bar-act{display:flex;gap:8px}
+@media(max-width:760px){.nav{order:3;width:100%;justify-content:space-between}.nav a{padding:0 8px;font-size:14px}.bar .wrap{gap:6px 10px}.bar-act .btn{padding:0 10px;font-size:13px}}
+@media(max-width:520px){.hide-s{display:none}.tk-m{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line2);background:var(--panel);color:var(--parch);cursor:pointer;text-decoration:none;font-size:15px;transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--gold);color:var(--parch)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:600}.btn.gold:hover{background:var(--gold-hi)}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn svg{width:18px;height:18px;flex:none}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line2);background:transparent;color:var(--parch2);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--parch);color:var(--ink);border-color:var(--parch)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+
+/* evidence */
+.ev{display:inline-flex;align-items:center;gap:7px;font:400 13px/1.3 var(--sans);color:var(--parch2);white-space:nowrap;cursor:help}
+.ev i{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}
+.ev-doc i{background:var(--gold)}
+.ev-att i{border:1.5px solid var(--gold);background:linear-gradient(90deg,var(--gold) 50%,transparent 50%)}
+.ev-rec i{border:1.5px dashed var(--bronze)}
+.ev-comp i{width:9px;height:9px;border-radius:1px;background:var(--steel);transform:rotate(45deg)}
+.ev-trad i{border:1.5px solid var(--parch);background:radial-gradient(circle,var(--parch) 0 2px,transparent 2.5px)}
+.ev-unk i{border:1.5px solid var(--mute)}
+.ev-ref i{width:9px;height:9px;border-radius:1px;border:1.5px solid var(--steel)}
+
+/* screens */
+.screen{display:none}.screen.on{display:block;animation:fade .5s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* welcome */
+.welcome{min-height:calc(100vh - 64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,64px);max-width:1280px;margin:0 auto;padding:clamp(24px,5vw,64px) max(4vw,16px)}
+.welcome .orb{position:relative;aspect-ratio:1;width:100%;max-width:600px;justify-self:center}
+.welcome .orb svg{position:absolute;inset:0;width:100%;height:100%}
+.wm{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.wm b{font:600 clamp(72px,11vw,132px)/.9 var(--disp);letter-spacing:.06em;color:var(--parch)}
+.wm .dev{font-size:clamp(44px,6vw,72px);color:var(--gold)}
+.tag{font:italic 500 clamp(24px,2.6vw,32px)/1.2 var(--disp);color:var(--gold-hi);margin:10px 0 22px}
+.lede{font-size:17px;max-width:34em;color:var(--parch)}
+.dims{display:grid;gap:0;margin:26px 0;border-top:1px solid var(--line)}
+.dims a{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--parch2)}
+.dims a b{font:600 22px/1.2 var(--disp);color:var(--parch)}
+.dims a:hover b{color:var(--gold-hi)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--parch2);margin-top:22px;max-width:40em}
+.spin{transform-origin:50% 50%;animation:rot 120s linear infinite}.spin.r{animation-direction:reverse;animation-duration:200s}.spin.f{animation-duration:60s}
+@keyframes rot{to{transform:rotate(360deg)}}
+@media(max-width:860px){.welcome{grid-template-columns:minmax(0,1fr)}.welcome .orb{max-width:420px;order:-1}.dims a{grid-template-columns:96px minmax(0,1fr)}}
+
+/* machine */
+.machine{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr) minmax(0,300px);gap:clamp(20px,2.6vw,40px);max-width:1360px;margin:0 auto;padding:clamp(18px,3vw,36px) max(3vw,16px) 48px;align-items:start}
+.panel{background:linear-gradient(180deg,rgba(21,32,53,.9),rgba(13,21,37,.92));border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel h3{font-size:20px;margin-bottom:12px}
+.panel+.panel{margin-top:16px}
+.dialbox{display:flex;flex-direction:column;align-items:center;gap:18px}
+.dial{width:min(100%,600px);aspect-ratio:1;position:relative}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dial .hands,.dial .gring{transform-origin:300px 300px;transform-box:view-box}
+.dial.rewind .hands{animation:rew .8s cubic-bezier(.45,0,.55,1) 4}
+.dial.rewind .gring{animation:rew 1.6s cubic-bezier(.45,0,.55,1) 2}
+@keyframes rew{to{transform:rotate(-360deg)}}
+.legend3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;max-width:640px}
+.legend3 div{font-size:13px;color:var(--parch2);border-top:2px solid var(--line2);padding-top:8px}
+.legend3 b{display:block;color:var(--parch);font-weight:500;font-size:14px}
+.legend3 .a{border-color:var(--gold)}.legend3 .b{border-color:var(--bronze)}.legend3 .c{border-color:var(--parch)}
+.go{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.initiate{position:relative;min-height:64px;padding:0 34px;border-radius:32px;border:1px solid var(--gold);background:radial-gradient(120% 140% at 50% 0%,#3a2e17,#1a150c);color:var(--gold-hi);font:600 18px/1 var(--sans);letter-spacing:.06em;cursor:pointer;box-shadow:0 0 0 6px rgba(201,166,94,.08),0 0 40px rgba(201,166,94,.18)}
+.initiate:hover{box-shadow:0 0 0 8px rgba(201,166,94,.14),0 0 60px rgba(201,166,94,.3);color:#fff3d6}
+.initiate:active{transform:translateY(1px)}
+.odo{display:flex;gap:6px;align-items:center}
+.dg{width:44px;height:62px;border-radius:7px;border:1px solid var(--line2);background:linear-gradient(#070b14,#18233b 50%,#070b14);overflow:hidden;position:relative;box-shadow:inset 0 0 12px rgba(0,0,0,.6)}
+.dg span{display:flex;flex-direction:column;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.dg span em{font:500 38px/62px var(--mono);font-style:normal;text-align:center;color:var(--parch);height:62px}
+.dg::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid rgba(0,0,0,.5)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:22px;overflow:hidden;margin-left:8px}
+.seg button{min-height:44px;min-width:56px;border:0;background:transparent;color:var(--parch2);cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--parch);color:var(--ink);font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}
+.steps button{min-height:40px;border-radius:8px;border:1px solid var(--line2);background:var(--deep);cursor:pointer;font:500 14px var(--mono);color:var(--parch2)}
+.steps button:hover{border-color:var(--gold);color:var(--parch)}
+.lever{width:100%;margin:6px 0 2px;accent-color:var(--gold)}
+input[type=range]{height:28px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.field .lbl{font-size:13px;color:var(--parch2)}
+select,input[type=date],input[type=number]{min-height:44px;font-size:16px;background:var(--deep);border:1px solid var(--line2);border-radius:8px;padding:0 10px;color:var(--parch);width:100%}
+.rotary{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+.rotary button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--deep);cursor:pointer;color:var(--parch)}
+.rotary button:hover{border-color:var(--gold)}
+.rot-name{text-align:center}
+.rot-name b{display:block;font:600 24px/1.1 var(--disp)}
+.rot-name span{font:13px var(--mono);color:var(--parch2)}
+.miniglobe{width:132px;height:132px;margin:10px auto 4px;display:block}
+.lock{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2);font-size:14px;color:var(--parch2)}
+.lock b{color:var(--parch);font-weight:500}
+.read dl{margin:0;display:grid;gap:0}
+.read dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.read dt{font-size:14px;color:var(--parch2)}
+.read dd{margin:0;font:500 15px var(--mono);color:var(--parch);text-align:right;white-space:nowrap}
+.read .sub{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:-2px}
+.doors{display:grid;gap:10px}
+.door{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border-radius:12px;border:1px solid var(--line);text-decoration:none;color:var(--parch2);background:rgba(9,15,27,.5)}
+.door:hover{border-color:var(--gold)}
+.door b{display:block;font:600 21px/1.15 var(--disp);color:var(--parch)}
+.door svg{width:48px;height:48px}
+@media(max-width:1180px){.machine{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.machine .dialbox{grid-column:1/-1;order:-1}}
+@media(max-width:700px){.machine{grid-template-columns:minmax(0,1fr)}.legend3{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* warp */
+#warp{position:fixed;inset:0;z-index:50;display:none;background:#03060c;opacity:0;transition:opacity .35s}
+#warp.on{display:block}#warp.vis{opacity:1}
+#warp canvas{position:absolute;inset:0;width:100%;height:100%}
+.wtext{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:20px;pointer-events:none}
+.wyear{font:500 clamp(54px,10vw,120px)/1 var(--mono);color:var(--parch);text-shadow:0 0 30px rgba(230,203,139,.45)}
+.wdest{font:600 clamp(28px,4vw,46px)/1.1 var(--disp);color:var(--gold-hi);opacity:0;transform:translateY(10px);transition:all .6s}
+.wdest.on{opacity:1;transform:none}
+.wsub{font:14px var(--mono);color:var(--parch2);opacity:0;transition:opacity .6s .2s}.wdest.on+.wsub{opacity:1}
+
+/* page heads */
+.head{padding:clamp(28px,4vw,52px) 0 18px}
+.head .lede{margin-top:12px}
+.kicker{font-size:14px;color:var(--gold);margin-bottom:10px}
+.caveat{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line2);border-left:0;border-radius:10px;background:rgba(9,15,27,.6);font-size:14px;color:var(--parch2);max-width:60em}
+.caveat svg{flex:none;width:20px;height:20px;margin-top:1px}
+
+/* cosmic */
+.fw{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.cosmo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,3vw,44px);align-items:start}
+.wheel{width:100%;max-width:640px;aspect-ratio:1;position:relative;justify-self:center}
+.wheel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wheel .seg-p{cursor:pointer;transition:opacity .2s,filter .2s}
+.wheel .seg-p:hover,.wheel .seg-p:focus{filter:brightness(1.35);outline:none}
+.wheel .seg-p.sel{stroke:var(--gold-hi);stroke-width:2.5}
+.detail{position:sticky;top:84px}
+.detail .dev{font-size:24px;color:var(--gold)}
+.detail .big{font:500 28px/1.1 var(--mono);color:var(--parch);margin:12px 0 2px}
+.explore{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.thread{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:1px solid var(--line);margin-top:24px}
+.thread div{padding:12px 12px 12px 0;border-bottom:1px solid var(--line)}
+.thread b{display:block;font:600 20px/1.15 var(--disp)}
+.thread span{font-size:13px;color:var(--parch2)}
+.ladder{display:grid;gap:0;margin-top:14px;border-top:1px solid var(--line)}
+.lrow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) minmax(0,230px);gap:16px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.lrow b{font-weight:500}
+.lrow .bar2{height:8px;border-radius:4px;background:var(--line);position:relative}
+.lrow .bar2 i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:linear-gradient(90deg,var(--bronze),var(--gold))}
+.lrow.ref .bar2 i{background:none;border:1.5px solid var(--steel)}
+.lrow.ref b{color:var(--steel)}
+.lrow small{font-size:13px;color:var(--parch2)}
+.axis{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) minmax(0,230px);gap:16px;font:13px var(--mono);color:var(--mute);padding-top:6px}
+.axis div{display:flex;justify-content:space-between}
+.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 28px;margin-top:16px}
+.views article{padding:16px 0;border-top:1px solid var(--line)}
+.views h3{margin-bottom:6px}
+.cycle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:16px;counter-reset:c}
+.cycle div{padding:14px 16px 14px 0;border-top:2px solid var(--gold)}
+.cycle div:nth-child(3){border-color:var(--bronze)}.cycle div:nth-child(4){border-color:var(--parch)}
+.cycle b{font:600 21px/1.2 var(--disp);display:block;margin-bottom:4px}
+.cycle p{font-size:14px;color:var(--parch2);margin:0}
+@media(max-width:980px){.cosmo{grid-template-columns:minmax(0,1fr)}.detail{position:static}.thread{grid-template-columns:repeat(2,minmax(0,1fr))}.cycle{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.lrow,.axis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lrow .bar2{grid-column:1/-1;order:3}.axis div{grid-column:1/-1}.axis>span{display:none}}
+
+/* history */
+.river{position:relative;height:190px;margin:10px 0 6px}
+.river svg{position:absolute;inset:0;width:100%;height:100%}
+.river .pin{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;border:0;background:transparent;cursor:pointer;padding:0}
+.river .pin i{display:block;width:14px;height:14px;margin:auto;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(201,166,94,.18);transition:transform .2s}
+.river .pin:hover i,.river .pin.sel i{transform:scale(1.5);background:var(--gold-hi)}
+.river .pin.dim i{background:var(--line2);box-shadow:none}
+.dlist{display:grid;gap:0;border-top:1px solid var(--line)}
+.drow{display:grid;grid-template-columns:168px minmax(0,1fr) auto;gap:20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.drow .th{width:168px;aspect-ratio:8/5;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.drow .th svg{width:100%;height:100%;display:block}
+.drow h3{font-size:26px}
+.drow .meta{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--parch2);margin-top:4px}
+.drow .mot{font:italic 500 18px/1.3 var(--disp);color:var(--gold-hi);margin-top:4px}
+.drow.sel{background:linear-gradient(90deg,rgba(201,166,94,.08),transparent)}
+.drow[hidden]{display:none}
+.dialm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,160px) auto;gap:12px;align-items:end;max-width:720px}
+@media(max-width:700px){.drow{grid-template-columns:minmax(0,1fr)}.drow .th{width:100%}.dialm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dialm .btn{grid-column:1/-1}}
+
+/* destination */
+.crumbs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:18px 0 0}
+.crumbs .sp{flex:1}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);padding:18px 0 8px;align-items:center}
+.plate{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.plate svg{display:block;width:100%;height:auto;aspect-ratio:8/5}
+.plate figcaption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;font-size:13px;color:var(--parch2);background:var(--deep);border-top:1px solid var(--line)}
+.plate .pno{font:600 15px var(--disp);color:var(--gold)}
+.pl{font:13px var(--sans);fill:var(--parch)}.pl.gd{fill:var(--gold-hi);font-weight:600}
+.pn{font:600 30px var(--disp);fill:var(--parch)}.pt{font:11px var(--mono);fill:var(--parch2)}
+.tb h1{margin:6px 0 8px}
+.tb .when{font:500 17px var(--mono);color:var(--gold-hi)}
+.tb .where{color:var(--parch2);margin:6px 0 14px}
+.tb .mot{font:italic 500 24px/1.25 var(--disp);color:var(--parch);margin-bottom:16px}
+.coords{font:13px var(--mono);color:var(--mute);white-space:nowrap}
+.arrive{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:12px 14px;border-radius:10px;background:rgba(168,116,63,.12);border:1px solid rgba(168,116,63,.4);font-size:14px;color:var(--parch)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(24px,4vw,56px);padding-bottom:30px}
+.sec{padding:20px 0;border-top:1px solid var(--line)}
+.sec>h2{font-size:28px;margin-bottom:12px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sec>h2 small{font:400 14px var(--sans);color:var(--parch2)}
+.item{margin:0 0 14px}.item p{margin:6px 0 0}
+.item .ev{margin-top:2px}
+.live{margin-top:14px;padding:16px;border-radius:12px;background:var(--deep);border:1px solid var(--line)}
+.live h3{font-size:19px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;font-size:14px}
+.kv dt{color:var(--parch2)}.kv dd{margin:0;font:500 14px var(--mono);text-align:right;white-space:nowrap}
+.big-clock{font:500 clamp(30px,4vw,40px)/1 var(--mono);color:var(--parch)}
+.clocks2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:8px 0}
+.clocks2>div{padding:10px;border-radius:10px;border:1px solid var(--line)}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;border-left:1px solid var(--line2)}
+.tl li{position:relative;padding:0 0 14px 26px}
+.tl li::before{content:'';position:absolute;left:0;top:6px;width:11px;height:11px;border-radius:50%;background:var(--night);border:1.5px solid var(--gold)}
+.tl li.here::before{background:var(--gold);box-shadow:0 0 0 5px rgba(201,166,94,.22)}
+.tl b{font:500 14px var(--mono);color:var(--gold-hi);margin-right:8px}
+.tl .ev{margin-left:6px}
+details.card{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;background:rgba(13,21,37,.7)}
+details.card summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 14px;min-height:44px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary b{font-weight:500}
+details.card summary::after{content:'+';font:400 22px/1 var(--mono);color:var(--gold)}
+details.card[open] summary::after{content:'–'}
+details.card .in{padding:0 14px 14px}
+.dyk{display:grid;gap:10px}
+.dyk button{all:unset;box-sizing:border-box;display:block;cursor:pointer;padding:16px;border-radius:12px;border:1px dashed var(--bronze);background:rgba(168,116,63,.07);min-height:44px}
+.dyk button:focus-visible{outline:2px solid var(--gold-hi)}
+.dyk .q{font:italic 500 20px/1.3 var(--disp);color:var(--gold-hi)}
+.dyk .a{display:none;margin-top:8px}
+.dyk button[aria-expanded=true] .a{display:block}
+.dyk button[aria-expanded=true] .q{display:none}
+.src{font-size:14px;color:var(--parch2)}.src li{margin-bottom:4px}
+.skyform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+@media(max-width:900px){.hero,.dgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* culture */
+.subnav{position:sticky;top:var(--barh,64px);z-index:10;background:rgba(9,15,27,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.subnav .scroll{display:flex;gap:4px;overflow-x:auto;padding:6px max(4vw,16px);scrollbar-width:thin}
+.subnav a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:20px;text-decoration:none;color:var(--parch2);font-size:14px}
+.subnav a:hover{color:var(--parch);background:var(--panel)}
+.conv{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;margin-top:16px}
+.cal{display:grid;gap:0;border-top:1px solid var(--line)}
+.cal div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:14px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}
+.cal b{font-weight:500}.cal small{display:block;font-size:13px;color:var(--parch2)}
+.cal .v{font:500 15px/1.35 var(--mono);color:var(--parch)}
+.pdial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(20px,3vw,44px);align-items:start;margin-top:16px}
+.pwheel{width:100%;max-width:620px;aspect-ratio:1;position:relative;justify-self:center}
+.pwheel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.limbs{display:grid;gap:8px}
+.limb{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);cursor:pointer;background:rgba(13,21,37,.7)}
+.limb:hover{border-color:var(--line2)}
+.limb[aria-pressed=true]{border-color:var(--gold);background:rgba(201,166,94,.08)}
+.limb:focus-visible{outline:2px solid var(--gold-hi)}
+.limb b{font:600 20px/1.2 var(--disp)}.limb .lv{font:500 15px var(--mono);text-align:right;color:var(--gold-hi)}
+.limb small{grid-column:1/-1;font-size:13px;color:var(--parch2)}
+.limb p{grid-column:1/-1;margin:6px 0 0;font-size:14px;display:none}
+.limb[aria-pressed=true] p{display:block}
+.scrub{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:14px}
+.scrub output{font:500 14px var(--mono);color:var(--parch);white-space:nowrap}
+.drift{margin-top:16px}
+.drift .r{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin:8px 0;font-size:14px}
+.drift .track{display:flex;gap:2px;height:30px}
+.drift .track i{flex:1;border-radius:3px;background:var(--panel2);border:1px solid var(--line2)}
+.drift .track i.s{background:rgba(201,166,94,.22);border-color:var(--gold)}
+.drift .track i.gap{flex:.37;background:repeating-linear-gradient(45deg,var(--bronze) 0 3px,transparent 3px 7px);border-color:var(--bronze)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--parch2);font-size:13px;padding:10px 12px 10px 0;border-bottom:1px solid var(--line2)}
+td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:500;color:var(--parch)}
+.ny{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start;margin-top:16px}
+.nyring{width:100%;max-width:440px;aspect-ratio:1;position:relative}
+.nyring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.inst{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px;margin-top:16px}
+.inst article{border-top:1px solid var(--line);padding-top:14px}
+.inst svg{width:100%;height:150px;display:block;margin-bottom:10px}
+.bowl{transition:transform 24s linear}
+.bowl.sink{transform:translateY(46px)}
+.civs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px;margin-top:12px}
+.civs article{padding:14px 0;border-top:1px solid var(--line)}
+.civs .v{font:500 15px var(--mono);color:var(--gold-hi);margin:4px 0}
+@media(max-width:900px){.conv,.pdial,.ny{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--parch2);font-size:12.5px}.stack td:empty{display:none}.cal div{grid-template-columns:minmax(0,1fr) auto}.cal div .v{grid-column:1/-1}}
+
+/* surprise */
+.surp{min-height:calc(100vh - 64px);display:grid;place-items:center;padding:30px 16px}
+.surp .box{max-width:760px;text-align:center;display:grid;gap:18px;justify-items:center}
+.surp .ring{width:min(320px,70vw);aspect-ratio:1;position:relative}
+.surp .ring svg{position:absolute;inset:0;width:100%;height:100%}
+.sig{font:500 clamp(18px,2.4vw,22px) var(--mono);color:var(--steel);min-height:1.5em}
+.surp h2{font-size:clamp(34px,5vw,50px)}
+.clue{font:italic 500 clamp(22px,2.6vw,28px)/1.35 var(--disp);color:var(--parch);max-width:32em}
+
+/* dialog */
+dialog{background:var(--panel);color:var(--parch);border:1px solid var(--line2);border-radius:16px;padding:24px;max-width:560px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(3,6,12,.7)}
+dialog ul{list-style:none;padding:0;margin:14px 0}
+dialog li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+dialog .x{float:right}
+footer.foot{position:relative;z-index:1;border-top:1px solid var(--line);padding:22px 0 30px;font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="bar" id="bar" hidden>
+  <div class="wrap">
+    <a class="mark" href="#welcome" aria-label="KAAL, introduction"><b>KAAL</b><span class="dev" lang="sa">काल</span></a>
+    <nav class="nav" aria-label="Modes">
+      <a href="#machine" data-nav="machine">Time machine</a>
+      <a href="#cosmic" data-nav="cosmic">Cosmic</a>
+      <a href="#history" data-nav="history">Historical</a>
+      <a href="#culture" data-nav="culture">Cultural</a>
+    </nav>
+    <div class="bar-act">
+      <button class="btn sm ghost" id="legendBtn" type="button" aria-haspopup="dialog"><span class="hide-s">Evidence </span>key</button>
+      <a class="btn sm" href="#surprise">Surprise me</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- WELCOME -->
+<section class="screen" id="s-welcome" aria-labelledby="w-t">
+  <div class="welcome">
+    <div>
+      <div class="wm" id="w-t"><b>KAAL</b><span class="dev" lang="sa">काल</span></div>
+      <p class="tag">Explore time beyond the clock.</p>
+      <p class="lede">Kāla is Sanskrit for time. People have counted it in shadows and dripping water, in the Moon’s slow gain on the Sun, in reigns, harvests and generations, and in cycles of creation and dissolution longer than the universe is old. KAAL is an instrument for travelling through those ways of counting.</p>
+      <div class="dims">
+        <a href="#cosmic"><b>Cosmic</b><span>Yugas, kalpas and the life of Brahmā: cyclical time in Indian cosmology, and the schools that disagree about it.</span></a>
+        <a href="#history"><b>Historical</b><span>Eleven researched moments, from Mohenjo-daro to Bombay in 1906, each with its own way of telling the hour.</span></a>
+        <a href="#culture"><b>Cultural</b><span>A working Panchang, and one day read through a dozen calendars across South Asia and beyond.</span></a>
+      </div>
+      <div class="cta"><a class="btn gold" href="#machine">Enter the time machine</a><button class="btn ghost" type="button" data-legend>How KAAL marks evidence</button></div>
+      <p class="note">A design prototype. Its archive is a small, researched sample; every claim carries an evidence mark, and KAAL leaves gaps visible rather than invent weather, dialogue or dates.</p>
+    </div>
+    <div class="orb" id="orb" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- MACHINE -->
+<section class="screen" id="s-machine" aria-labelledby="m-t">
+  <h1 class="sr" id="m-t">Time machine</h1>
+  <div class="machine">
+    <div>
+      <div class="panel">
+        <h3>When</h3>
+        <div class="odo" aria-live="polite"><div class="dg"><span id="d0"></span></div><div class="dg"><span id="d1"></span></div><div class="dg"><span id="d2"></span></div><div class="dg"><span id="d3"></span></div>
+          <div class="seg" role="group" aria-label="Era"><button type="button" id="eraB" aria-pressed="false">BCE</button><button type="button" id="eraC" aria-pressed="true">CE</button></div></div>
+        <div class="steps" role="group" aria-label="Adjust year"><button type="button" data-step="-100">−100</button><button type="button" data-step="-10">−10</button><button type="button" data-step="-1">−1</button><button type="button" data-step="1">+1</button><button type="button" data-step="10">+10</button><button type="button" data-step="100">+100</button></div>
+        <label class="sr" for="lever">Year lever</label><input class="lever" id="lever" type="range" min="-3000" max="2026" step="1">
+        <div class="row2">
+          <div class="field"><label for="mon">Month</label><select id="mon"></select></div>
+          <div class="field"><label for="day">Day</label><select id="day"></select></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Where</h3>
+        <div class="rotary">
+          <button type="button" id="pPrev" aria-label="Previous place">◀</button>
+          <div class="rot-name" aria-live="polite"><b id="pName"></b><span id="pCoord"></span></div>
+          <button type="button" id="pNext" aria-label="Next place">▶</button>
+        </div>
+        <svg class="miniglobe" id="mglobe" viewBox="0 0 132 132" aria-hidden="true"></svg>
+        <div class="field"><label for="pSel">Choose directly</label><select id="pSel"></select></div>
+        <div class="lock" id="lock"></div>
+      </div>
+    </div>
+
+    <div class="dialbox">
+      <div class="dial" id="dial"></div>
+      <div class="legend3">
+        <div class="a"><b>Outer ring</b>Sun and Moon among the 27 nakṣatras, computed now</div>
+        <div class="b"><b>Middle ring</b>The Indian day: 60 ghaṭikās from sunrise at Ujjain</div>
+        <div class="c"><b>Face</b>Your own clock, and the Moon’s phase at its centre</div>
+      </div>
+      <div class="go">
+        <button class="initiate" id="initiate" type="button">INITIATE TIME TRAVEL</button>
+        <a class="btn" href="#surprise">Surprise me</a>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel read">
+        <h3>Now, beyond the clock</h3>
+        <dl id="nowread"></dl>
+        <p class="lbl" style="margin:10px 0 0">Computed for Ujjain, the prime meridian of classical Indian astronomy. Traditional counts use one common reckoning.</p>
+      </div>
+      <div class="panel">
+        <h3>Explore</h3>
+        <div class="doors">
+          <a class="door" href="#cosmic"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 24m-3 0a3 3 0 1 0 6 0a7 7 0 1 0 -14 0a11 11 0 1 0 22 0a15 15 0 1 0 -30 0a19 19 0 1 0 38 0" fill="none" stroke="var(--gold)" stroke-width="1.6"/></svg><div><b>Cosmic time</b>Cycles of creation and dissolution</div></a>
+          <a class="door" href="#history"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="var(--gold)" stroke-width="1.6"/><path d="M24 5v38M5 24h38M11 11c8 6 18 6 26 0M11 37c8-6 18-6 26 0" fill="none" stroke="var(--gold)" stroke-width="1.1"/></svg><div><b>Historical time</b>Travel to documented moments</div></a>
+          <a class="door" href="#culture"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="var(--gold)" stroke-width="1.6"/><path d="M24 5a19 19 0 0 1 0 38a11 19 0 0 0 0-38z" fill="var(--gold)" opacity=".5"/></svg><div><b>Cultural time</b>Calendars, Panchang, festivals</div></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COSMIC -->
+<section class="screen" id="s-cosmic" aria-labelledby="c-t">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Mode one · Cosmic time</p>
+      <h1 id="c-t">Time as a turning wheel</h1>
+      <p class="lede">Purāṇic and astronomical texts describe time not as a line but as nested cycles: four ages within a great age, great ages within the reign of a Manu, fourteen Manus within one day of the creator Brahmā, and a night of dissolution after every day.</p>
+      <div class="caveat"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="var(--parch)" stroke-width="1.4"/><circle cx="10" cy="10" r="2.6" fill="var(--parch)"/></svg><span>These are traditional cosmological and philosophical frameworks, not scientific measurements, and they were never held uniformly. Hindu, Jain and Buddhist schools, and individual astronomers, counted differently. Switch frameworks below to compare four of them.</span></div>
+    </div>
+    <div class="fw chips" role="group" aria-label="Framework" id="fw"></div>
+    <div class="cosmo">
+      <div><div class="wheel" id="wheel"></div><p class="lbl" id="wcap" style="margin-top:12px;max-width:640px"></p></div>
+      <aside class="detail panel" id="detail" aria-live="polite"></aside>
+    </div>
+    <div class="thread" id="thread"></div>
+
+    <section class="band" aria-labelledby="cy-t">
+      <h2 id="cy-t">Creation, dissolution, recreation</h2>
+      <p class="lede muted" style="margin-top:10px">In the Purāṇic scheme nothing ends for good; it is folded back and unfolded again.</p>
+      <div class="cycle">
+        <div><b>Sṛṣṭi · creation</b><p>At the dawn of each day of Brahmā the worlds are brought forth again.</p></div>
+        <div><b>Sthiti · duration</b><p>The day runs through fourteen Manus, each ruling 71 great ages.</p></div>
+        <div><b>Pralaya · dissolution</b><p>At dusk the worlds dissolve and a night of equal length, 4.32 billion years, follows.</p></div>
+        <div><b>Punaḥ sṛṣṭi · again</b><p>After 100 years of such days and nights, a great dissolution, and a new Brahmā.</p></div>
+      </div>
+      <p class="lbl" style="margin-top:10px"><span class="ev ev-trad"><i></i>Tradition</span> · The Viṣṇu Purāṇa, among others, distinguishes several kinds of dissolution; texts differ in detail.</p>
+    </section>
+
+    <section class="band" aria-labelledby="ld-t" style="padding-top:0">
+      <h2 id="ld-t">The scale of kāla</h2>
+      <p class="lede muted" style="margin-top:10px">From a single breath to the life of Brahmā, on one logarithmic ruler. Steel bars are modern reference points, for scale only: they are different kinds of claim.</p>
+      <div class="ladder" id="ladder"></div>
+      <div class="axis"><span></span><div><span>1 second</span><span>10<sup>11</sup> s</span><span>10<sup>22</sup> s</span></div><span></span></div>
+    </section>
+
+    <section class="band" aria-labelledby="vw-t" style="padding-top:0">
+      <h2 id="vw-t">What is kāla? Five answers</h2>
+      <div class="views">
+        <article><h3>A power that drives all</h3><p>Hymns in the Atharvaveda (19.53–54) praise Kāla, Time, as the source and ruler of everything that exists.</p><span class="ev ev-doc"><i></i>Documented text</span></article>
+        <article><h3>“I am Time”</h3><p>In the Bhagavad Gītā (11.32) Kṛṣṇa reveals himself as <span lang="sa">kālo’smi</span>: Time grown mighty, destroyer of worlds.</p><span class="ev ev-doc"><i></i>Documented text</span></article>
+        <article><h3>A substance</h3><p>Vaiśeṣika philosophy counts kāla among its nine eternal substances: one, all-pervading, known through “before” and “after”.</p><span class="ev ev-doc"><i></i>Documented text</span></article>
+        <article><h3>A way of describing change</h3><p>Several Buddhist schools treated time as a convention for naming change, not a thing in itself; others argued that past and future states exist.</p><span class="ev ev-doc"><i></i>Documented debate</span></article>
+        <article><h3>A wheel with spokes</h3><p>Jain thought pictures the kālacakra turning through descending and ascending half-cycles, and debates whether kāla is a real substance.</p><span class="ev ev-doc"><i></i>Documented debate</span></article>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section class="screen" id="s-history" aria-labelledby="h-t">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Mode two · Historical time</p>
+      <h1 id="h-t">Eleven moments, eleven ways of telling the hour</h1>
+      <p class="lede">Each destination is researched, and each line is marked by how we know it. Where the past is silent, on weather, on the time of day, KAAL says so.</p>
+    </div>
+    <div class="chips" role="group" aria-label="Filter by region" id="zones"></div>
+    <div class="river" id="river"></div>
+    <p class="lbl">The river of time above is compressed: each step left is a longer stretch of years.</p>
+    <div class="panel" style="margin:20px 0">
+      <h3>Dial a moment</h3>
+      <div class="dialm">
+        <div class="field"><label for="hmPlace">Place</label><select id="hmPlace"></select></div>
+        <div class="field"><label for="hmYear">Year (negative for BCE)</label><input id="hmYear" type="number" min="-3000" max="2026" step="1"></div>
+        <button class="btn gold" type="button" id="hmGo">Travel</button>
+      </div>
+      <p class="lbl" id="hmLock" style="margin:10px 0 0"></p>
+    </div>
+    <div class="dlist" id="dlist"></div>
+  </div>
+</section>
+
+<!-- DESTINATION -->
+<section class="screen" id="s-dest" aria-live="polite"><div class="wrap" id="destwrap"></div></section>
+
+<!-- CULTURE -->
+<section class="screen" id="s-culture" aria-labelledby="k-t">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Mode three · Cultural time</p>
+      <h1 id="k-t">One day, many clocks</h1>
+      <p class="lede">The same morning is a different date depending on who is counting. South Asia alone keeps lunar, lunisolar and solar calendars side by side, with regional rules for where a month begins and which day starts the year.</p>
+    </div>
+  </div>
+  <nav class="subnav" aria-label="Cultural time sections"><div class="wrap scroll">
+    <a href="#culture" data-jump="cv">Converter</a><a href="#culture" data-jump="pc">Panchang</a><a href="#culture" data-jump="ls">Lunar and solar</a><a href="#culture" data-jump="rg">Regions</a><a href="#culture" data-jump="nw">New years</a><a href="#culture" data-jump="in">Instruments</a><a href="#culture" data-jump="ot">Other civilisations</a>
+  </div></nav>
+  <div class="wrap">
+    <section class="band" id="cv" aria-labelledby="cv-t">
+      <h2 id="cv-t">Read a date through every calendar</h2>
+      <div class="conv">
+        <div class="panel">
+          <div class="field"><label for="cDate">Gregorian date (1900–2100)</label><input type="date" id="cDate" min="1900-01-01" max="2100-12-31"></div>
+          <div class="field" style="margin-top:12px"><label for="cPlace">Place</label><select id="cPlace"></select></div>
+          <p class="lbl" style="margin:12px 0 0">Lunar and solar elements are read at local sunrise, as a Panchang counts the day. KAAL computes them from orbital models with the Lahiri ayanāṃśa; check a regional almanac before relying on one for a ritual or a ceremony.</p>
+          <p class="lbl" id="cSun" style="margin:10px 0 0"></p>
+        </div>
+        <div class="cal" id="cal"></div>
+      </div>
+    </section>
+
+    <section class="band" id="pc" aria-labelledby="pc-t" style="padding-top:0">
+      <h2 id="pc-t">The five limbs of the Panchang</h2>
+      <p class="lede muted" style="margin-top:10px">Pañcāṅga means five limbs. Four are read from the Sun and Moon on the sidereal zodiac; the fifth is the weekday. Choose a limb to see it on the wheel, then scrub through the month.</p>
+      <div class="pdial">
+        <div><div class="pwheel" id="pwheel"></div>
+          <div class="scrub"><button class="btn sm" type="button" id="play" aria-pressed="false">Play</button><label class="sr" for="scrub">Days from the chosen date</label><input type="range" id="scrub" min="-360" max="360" step="1" value="0" style="accent-color:var(--gold)"><output id="scrubOut" for="scrub"></output></div>
+        </div>
+        <div class="limbs" id="limbs"></div>
+      </div>
+    </section>
+
+    <section class="band" id="ls" aria-labelledby="ls-t" style="padding-top:0">
+      <h2 id="ls-t">Why the months need an extra month</h2>
+      <p class="lede muted" style="margin-top:10px">Twelve lunar months last about 354 days; the solar year about 365. Lunisolar calendars let the gap build, then add an adhika (extra) māsa in any month in which the Sun enters no new sign: roughly every 32½ months.</p>
+      <div class="drift">
+        <div class="r"><span>Solar year, 365.26 days</span><div class="track" id="trS"></div></div>
+        <div class="r"><span>12 lunar months, 354.37 days</span><div class="track" id="trL"></div></div>
+      </div>
+      <h3 style="margin-top:22px">Extra months near your date <span class="ev ev-comp"><i></i>Computed</span></h3>
+      <div class="cal" id="adhika" style="margin-top:10px"></div>
+    </section>
+
+    <section class="band" id="rg" aria-labelledby="rg-t" style="padding-top:0">
+      <h2 id="rg-t">Not one Indian calendar</h2>
+      <p class="lede muted" style="margin-top:10px">A summary of common conventions; practice also varies within each region and community.</p>
+      <div style="margin-top:14px"><table class="stack"><thead><tr><th>Region or community</th><th>How months are counted</th><th>New year</th><th>Note</th></tr></thead><tbody id="regions"></tbody></table></div>
+    </section>
+
+    <section class="band" id="nw" aria-labelledby="nw-t" style="padding-top:0">
+      <h2 id="nw-t">New year, many times a year</h2>
+      <div class="ny">
+        <div class="nyring" id="nyring"></div>
+        <div><div class="cal" id="nylist"></div><p class="lbl" style="margin-top:10px">Solar new years are shown at the moment of saṅkrānti in Indian Standard Time; regional rules can move the civil day by one.</p></div>
+      </div>
+    </section>
+
+    <section class="band" id="in" aria-labelledby="in-t" style="padding-top:0">
+      <h2 id="in-t">Instruments of the hour</h2>
+      <div class="inst">
+        <article>
+          <svg viewBox="0 0 260 150" aria-label="A copper bowl with a small hole, floating in a basin"><rect x="30" y="70" width="200" height="70" rx="8" fill="var(--deep)" stroke="var(--gold)"/><rect x="31" y="84" width="198" height="55" rx="6" fill="var(--steel)" opacity=".18"/><g class="bowl" id="bowl"><path d="M95 60 Q130 112 165 60 Z" fill="var(--bronze)" stroke="var(--gold)"/><circle cx="130" cy="84" r="2" fill="var(--ink)"/></g></svg>
+          <h3>Ghaṭī-yantra</h3>
+          <p>A copper bowl with a pierced base, floated in water, sinks in one ghaṭikā of 24 minutes. The Sūrya Siddhānta describes it, as do Varāhamihira and Brahmagupta.</p>
+          <button class="btn sm" type="button" id="sinkBtn">Float the bowl, 60× faster</button> <span class="ev ev-doc"><i></i>Documented</span>
+        </article>
+        <article>
+          <svg viewBox="0 0 260 150" aria-label="A vertical gnomon casting a shadow"><line x1="20" y1="130" x2="240" y2="130" stroke="var(--gold)"/><line x1="130" y1="130" x2="130" y2="40" stroke="var(--parch)" stroke-width="3"/><path d="M130 130 L215 130" stroke="var(--ink)" stroke-width="6"/><circle cx="40" cy="30" r="12" fill="none" stroke="var(--gold)"/><line x1="48" y1="38" x2="215" y2="130" stroke="var(--gold)" stroke-dasharray="4 5"/></svg>
+          <h3>Śaṅku</h3>
+          <p>A simple gnomon. Its noon shadow tracks the seasons; its daily shadow tracks the hours, and fixes the cardinal directions for building.</p>
+          <span class="ev ev-doc"><i></i>Documented</span>
+        </article>
+        <article>
+          <svg viewBox="0 0 260 150" aria-label="Five years drawn as five rings with 62 lunar beads"><g id="vj"></g></svg>
+          <h3>Vedāṅga Jyotiṣa’s five-year yuga</h3>
+          <p>The earliest Indian astronomical text counts a cycle of 5 years: 1,830 days, 62 synodic months, 67 sidereal months and 1,860 tithis, with two extra months.</p>
+          <span class="ev ev-doc"><i></i>Documented text</span>
+        </article>
+        <article>
+          <svg viewBox="0 0 260 150" aria-label="The Samrat Yantra in outline"><polygon points="118,140 142,140 133,20 127,20" fill="var(--deep)" stroke="var(--gold)"/><path d="M20 80 A110 50 0 0 0 240 80" fill="none" stroke="var(--gold)" stroke-width="5" opacity=".4"/><line x1="10" y1="140" x2="250" y2="140" stroke="var(--gold)"/></svg>
+          <h3>Samrāṭ Yantra</h3>
+          <p>Jai Singh II’s masonry sundial in Jaipur reads local solar time from a shadow on a scale large enough to show seconds.</p>
+          <a class="btn sm" href="#d-jaipur">Travel to Jaipur, 1734</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="ot" aria-labelledby="ot-t" style="padding-top:0">
+      <h2 id="ot-t">Beyond South Asia</h2>
+      <div class="civs" id="civs"></div>
+    </section>
+  </div>
+</section>
+
+<!-- SURPRISE -->
+<section class="screen" id="s-surprise" aria-labelledby="sp-t">
+  <div class="surp"><div class="box">
+    <div class="ring" id="sring" aria-hidden="true"></div>
+    <p class="sig" id="sig" aria-live="polite"></p>
+    <h2 id="sp-t">A signal from the past</h2>
+    <p class="clue" id="clue"></p>
+    <div class="cta" style="justify-content:center"><button class="btn gold" type="button" id="follow">Follow the signal</button><button class="btn" type="button" id="another">Another signal</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="foot" id="foot" hidden><div class="wrap">KAAL · design prototype. Archive: 11 researched destinations, sources listed on each. Computations: low-precision orbital models after Meeus, Lahiri ayanāṃśa; approximate for 1900–2100, illustrative far outside it. Drawings are interpretive, not photographs.</div></footer>
+
+<div id="warp" aria-hidden="true"><canvas id="wc"></canvas><div class="wtext"><div class="wyear" id="wyear"></div><div class="wdest" id="wdest"></div><div class="wsub" id="wsub"></div></div></div>
+
+<dialog id="legend" aria-labelledby="lg-t">
+  <button class="btn sm ghost x" type="button" id="legendX">Close</button>
+  <h2 id="lg-t" style="font-size:30px">How KAAL marks evidence</h2>
+  <p class="muted" style="margin-top:10px">Every statement in the archive carries one of these marks. Hover or focus a mark anywhere to see what it means.</p>
+  <ul id="legendList"></ul>
+</dialog>
+
+<script>
+/* KAAL time engine — low-precision astronomy (after Meeus, Astronomical Algorithms, ch. 22, 25, 47)
+   plus calendar arithmetic. Accurate enough for Panchang elements to within minutes
+   for 1900–2100; labelled as approximate everywhere it is shown. */
+const KE = (() => {
+  const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  const norm = a => ((a % 360) + 360) % 360;
+  const sin = d => Math.sin(d * D2R), cos = d => Math.cos(d * D2R);
+
+  // ---- Julian Day ----
+  function jdGreg(y, m, d) { // y astronomical, d may be fractional (UT)
+    if (m <= 2) { y -= 1; m += 12; }
+    const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+  }
+  function jdJul(y, m, d) {
+    if (m <= 2) { y -= 1; m += 12; }
+    return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d - 1524.5;
+  }
+  // date in the calendar historians use: Julian before 15 Oct 1582, Gregorian after
+  function jdHist(y, m, d) {
+    const g = jdGreg(y, m, d);
+    return g < 2299160.5 ? jdJul(y, m, d) : g;
+  }
+  function jdToGreg(jd) {
+    const z = Math.floor(jd + 0.5), f = jd + 0.5 - z;
+    const al = Math.floor((z - 1867216.25) / 36524.25);
+    const A = z + 1 + al - Math.floor(al / 4), B = A + 1524;
+    const C = Math.floor((B - 122.1) / 365.25), D = Math.floor(365.25 * C), E = Math.floor((B - D) / 30.6001);
+    const day = B - D - Math.floor(30.6001 * E) + f;
+    const m = E < 14 ? E - 1 : E - 13, y = m > 2 ? C - 4716 : C - 4715;
+    return { y, m, d: Math.floor(day), frac: day - Math.floor(day) };
+  }
+  const weekday = jd => Math.floor(jd + 1.5) % 7; // 0 = Sunday, for the civil date containing jd
+
+  function deltaT(year) { // seconds; rough
+    if (year >= 1990 && year <= 2035) return 69;
+    if (year >= 1900 && year < 1990) return 25 + (year - 1950) * 0.6;
+    const u = (year - 1820) / 100; return -20 + 32 * u * u;
+  }
+
+  // ---- Sun ----
+  function sunLong(jde) { // tropical, mean equinox of date, with aberration
+    const T = (jde - 2451545) / 36525;
+    const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+    const M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+    const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * sin(M) + (0.019993 - 0.000101 * T) * sin(2 * M) + 0.000289 * sin(3 * M);
+    return norm(L0 + C - 0.00569);
+  }
+  // ---- Moon (Meeus 47, principal terms) ----
+  const ML = [ // D, M, M', F, coeff (1e-6 deg)
+    [0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],
+    [0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],
+    [0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],
+    [0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],
+    [2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],
+    [4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],
+    [1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],
+    [2,0,1,-2,-1773],[2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],
+    [2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],[2,1,-2,0,691],
+    [2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],[4,-1,0,0,520],[1,0,-2,0,-487]
+  ];
+  function moonLong(jde) {
+    const T = (jde - 2451545) / 36525;
+    const Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T * T;
+    const D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T * T;
+    const M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T * T;
+    const Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T * T;
+    const F = 93.2720950 + 483202.0175233 * T - 0.0036539 * T * T;
+    const E = 1 - 0.002516 * T - 0.0000074 * T * T;
+    const A1 = 119.75 + 131.849 * T, A2 = 53.09 + 479264.290 * T;
+    let s = 0;
+    for (const [d, m, mp, f, c] of ML) {
+      let k = c; if (Math.abs(m) === 1) k *= E; else if (Math.abs(m) === 2) k *= E * E;
+      s += k * sin(d * D + m * M + mp * Mp + f * F);
+    }
+    s += 3958 * sin(A1) + 1962 * sin(Lp - F) + 318 * sin(A2);
+    return norm(Lp + s / 1e6);
+  }
+  // Lahiri (Chitra-paksha) mean ayanamsa, linear — about ±1′ over 1900–2100
+  const ayanamsa = jde => 23.8571 + 1.39694 * (jde - 2451545) / 36525;
+
+  function tt(jdut) { const y = jdToGreg(jdut).y; return jdut + deltaT(y) / 86400; }
+  function bodies(jdut) {
+    const j = tt(jdut), ay = ayanamsa(j), s = sunLong(j), m = moonLong(j);
+    return { sun: s, moon: m, ay, sunSid: norm(s - ay), moonSid: norm(m - ay), elong: norm(m - s) };
+  }
+
+  // ---- Sunrise / sunset (UT jd) for a civil date at lat/lon (east +) ----
+  function eot(jdut) { // equation of time, minutes (apparent − mean)
+    const j = tt(jdut), T = (j - 2451545) / 36525;
+    const L0 = norm(280.46646 + 36000.76983 * T), lam = sunLong(j), eps = 23.439291 - 0.0130042 * T;
+    const ra = norm(Math.atan2(cos(eps) * sin(lam), cos(lam)) * R2D);
+    let e = L0 - 0.0057183 - ra; e = ((e + 540) % 360) - 180; return e * 4;
+  }
+  function sunDec(jdut) { const j = tt(jdut), T = (j - 2451545) / 36525, eps = 23.439291 - 0.0130042 * T; return Math.asin(sin(eps) * sin(sunLong(j))) * R2D; }
+  // jd0 = JD at 0h UT of the civil date (any calendar)
+  function sunEventJ(jd0, lat, lon, rise = true) {
+    let jd = jd0 + 0.5 - lon / 360;
+    for (let i = 0; i < 3; i++) {
+      const dec = sunDec(jd), e = eot(jd);
+      const cosH = (sin(-0.833) - sin(lat) * sin(dec)) / (cos(lat) * cos(dec));
+      if (cosH > 1 || cosH < -1) return null;
+      const H = Math.acos(cosH) * R2D, noonUT = 12 - lon / 15 - e / 60;
+      jd = jd0 + (rise ? noonUT - H / 15 : noonUT + H / 15) / 24;
+    }
+    return jd;
+  }
+  const sunEvent = (y, m, d, lat, lon, rise = true) => sunEventJ(jdGreg(y, m, d), lat, lon, rise);
+  const obliquity = jdut => 23.439291 - 0.0130042 * (tt(jdut) - 2451545) / 36525;
+
+  // ---- Panchang ----
+  const N = {
+    tithi: ['Pratipada','Dvitiya','Tritiya','Chaturthi','Panchami','Shashthi','Saptami','Ashtami','Navami','Dashami','Ekadashi','Dvadashi','Trayodashi','Chaturdashi'],
+    nak: ['Ashvini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Svati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishtha','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'],
+    yoga: ['Vishkambha','Priti','Ayushman','Saubhagya','Shobhana','Atiganda','Sukarma','Dhriti','Shula','Ganda','Vriddhi','Dhruva','Vyaghata','Harshana','Vajra','Siddhi','Vyatipata','Variyana','Parigha','Shiva','Siddha','Sadhya','Shubha','Shukla','Brahma','Indra','Vaidhriti'],
+    karMov: ['Bava','Balava','Kaulava','Taitila','Gara','Vanija','Vishti'],
+    vara: ['Ravivara','Somavara','Mangalavara','Budhavara','Guruvara','Shukravara','Shanivara'],
+    varaEn: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+    varaLord: ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'],
+    lunarMonth: ['Chaitra','Vaishakha','Jyeshtha','Ashadha','Shravana','Bhadrapada','Ashvin','Kartika','Margashirsha','Pausha','Magha','Phalguna'],
+    rashi: ['Mesha','Vrishabha','Mithuna','Karka','Simha','Kanya','Tula','Vrishchika','Dhanu','Makara','Kumbha','Meena'],
+    tamil: ['Chithirai','Vaikasi','Aani','Aadi','Avani','Purattasi','Aippasi','Karthigai','Margazhi','Thai','Maasi','Panguni'],
+    malayalam: ['Medam','Edavam','Mithunam','Karkidakam','Chingam','Kanni','Thulam','Vrischikam','Dhanu','Makaram','Kumbham','Meenam'],
+    bengali: ['Boishakh','Joishtho','Asharh','Srabon','Bhadro','Ashwin','Kartik','Ogrohayon','Poush','Magh','Falgun','Choitro'],
+    nepali: ['Baishakh','Jestha','Asar','Shrawan','Bhadra','Asoj','Kartik','Mangsir','Poush','Magh','Falgun','Chaitra'],
+    hijri: ['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Ula','Jumada al-Akhirah','Rajab',"Sha'ban",'Ramadan','Shawwal',"Dhu al-Qa'dah",'Dhu al-Hijjah'],
+    saka: ['Chaitra','Vaishakha','Jyaishtha','Ashadha','Shravana','Bhadra','Ashvin','Kartika','Agrahayana','Pausha','Magha','Phalguna'],
+    tzolkin: ['Imix',"Ik'","Ak'bal","K'an",'Chikchan','Kimi',"Manik'",'Lamat','Muluk','Ok','Chuwen','Eb','Ben','Ix','Men',"Kib'",'Kaban',"Etz'nab",'Kawak','Ajaw'],
+    haab: ['Pop',"Wo'",'Sip',"Sotz'",'Sek','Xul',"Yaxk'in",'Mol',"Ch'en",'Yax',"Sak'",'Keh','Mak',"K'ank'in",'Muwan','Pax',"K'ayab","Kumk'u","Wayeb'"]
+  };
+  function tithiName(i) { return i === 14 ? 'Purnima' : i === 29 ? 'Amavasya' : N.tithi[i % 15]; }
+  function karanaName(k) { // k = 0..59 half-tithi index
+    if (k === 0) return 'Kimstughna'; if (k >= 57) return ['Shakuni','Chatushpada','Naga'][k - 57];
+    return N.karMov[(k - 1) % 7];
+  }
+  // find jd (UT) after t0 when f(jd) (deg, increasing) reaches target (mod 360), given rate deg/day
+  function crossing(f, t0, target, rate) {
+    let t = t0;
+    for (let i = 0; i < 8; i++) {
+      let diff = norm(target - f(t)); if (diff > 300) diff -= 360;
+      t += diff / rate; if (Math.abs(diff) < 1e-5) break;
+    }
+    return t;
+  }
+  function newMoonNear(jd, dir) { // dir -1 previous, +1 next
+    const e = bodies(jd).elong;
+    let t = dir < 0 ? jd - e / 12.1907 : jd + (360 - e) / 12.1907;
+    for (let i = 0; i < 6; i++) { let x = bodies(t).elong; if (x > 180) x -= 360; t -= x / 12.1907; }
+    return t;
+  }
+  function panchang(jd) { // at an instant (UT)
+    const b = bodies(jd);
+    const ti = Math.floor(b.elong / 12), ni = Math.floor(b.moonSid / (40 / 3));
+    const yi = Math.floor(norm(b.sunSid + b.moonSid) / (40 / 3)), ki = Math.floor(b.elong / 6);
+    const elongF = t => bodies(t).elong, moonF = t => bodies(t).moonSid, yogaF = t => norm(bodies(t).sunSid + bodies(t).moonSid);
+    const tithiEnd = crossing(elongF, jd, (ti + 1) * 12 % 360, 12.19);
+    const nakEnd = crossing(moonF, jd, (ni + 1) * 40 / 3 % 360, 13.18);
+    const yogaEnd = crossing(yogaF, jd, (yi + 1) * 40 / 3 % 360, 14.17);
+    const nm0 = newMoonNear(jd, -1), nm1 = newMoonNear(jd, 1);
+    const r0 = Math.floor(bodies(nm0).sunSid / 30), r1 = Math.floor(bodies(nm1).sunSid / 30);
+    const amanta = (r0 + 1) % 12, adhika = r0 === r1;
+    const shukla = ti < 15;
+    const purnimanta = shukla ? amanta : (amanta + 1) % 12;
+    return {
+      b, tithi: ti, tithiName: tithiName(ti), paksha: shukla ? 'Shukla' : 'Krishna', tithiInPaksha: (ti % 15) + 1,
+      nak: ni, nakName: N.nak[ni], pada: Math.floor((b.moonSid % (40 / 3)) / (10 / 3)) + 1,
+      yoga: yi, yogaName: N.yoga[yi], karana: ki, karanaName: karanaName(ki),
+      tithiEnd, nakEnd, yogaEnd, nm0, nm1, amanta, purnimanta, adhika,
+      rashiSun: Math.floor(b.sunSid / 30), rashiMoon: Math.floor(b.moonSid / 30),
+      illum: (1 - cos(b.elong)) / 2
+    };
+  }
+
+  // ---- civil calendars ----
+  function sakaCivil(y, m, d) { // Indian National Calendar, from a Gregorian date
+    const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    const start = jdGreg(y, 3, leap ? 21 : 22), jd = jdGreg(y, m, d);
+    let sy = y - 78, s = start;
+    if (jd < start) { sy = y - 79; const py = y - 1, pl = (py % 4 === 0 && py % 100 !== 0) || py % 400 === 0; s = jdGreg(py, 3, pl ? 21 : 22); }
+    const lp = ((sy + 78) % 4 === 0 && (sy + 78) % 100 !== 0) || (sy + 78) % 400 === 0;
+    const lens = [lp ? 31 : 30, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 30];
+    let n = Math.round(jd - s), mi = 0;
+    while (n >= lens[mi]) { n -= lens[mi]; mi++; }
+    return { y: sy, m: mi, d: n + 1 };
+  }
+  function islamicToJD(y, m, d) { return d + Math.ceil(29.5 * (m - 1)) + (y - 1) * 354 + Math.floor((3 + 11 * y) / 30) + 1948439.5 - 1; }
+  function hijri(jd) {
+    jd = Math.floor(jd - 0.5) + 0.5;
+    const y = Math.floor((30 * (jd - 1948439.5) + 10646) / 10631);
+    const m = Math.min(12, Math.ceil((jd - (29 + islamicToJD(y, 1, 1))) / 29.5) + 1);
+    return { y, m: m - 1, d: jd - islamicToJD(y, m, 1) + 1 };
+  }
+  function maya(jd) {
+    const jdn = Math.floor(jd + 0.5), c = jdn - 584283;
+    const lc = [Math.floor(c / 144000), Math.floor(c % 144000 / 7200), Math.floor(c % 7200 / 360), Math.floor(c % 360 / 20), c % 20];
+    const tz = `${((c + 3) % 13 + 13) % 13 + 1} ${N.tzolkin[((c + 19) % 20 + 20) % 20]}`;
+    const hp = ((c + 348) % 365 + 365) % 365, hb = `${hp % 20} ${N.haab[Math.floor(hp / 20)]}`;
+    return { lc: lc.join('.'), tz, hb };
+  }
+  function jdToJul(jd) { const z = Math.floor(jd + 0.5), B = z + 1524, C = Math.floor((B - 122.1) / 365.25), D = Math.floor(365.25 * C), E = Math.floor((B - D) / 30.6001);
+    const d = B - D - Math.floor(30.6001 * E), m = E < 14 ? E - 1 : E - 13; return { y: m > 2 ? C - 4716 : C - 4715, m, d }; }
+  // Kali ahargana: civil days elapsed since midnight 17/18 Feb 3102 BCE at Ujjain (JD 588465.5 local)
+  const ahargana = jdut => Math.floor(jdut + 75.77 / 360 - 588465.5);
+
+  // full "one day, many clocks" for a Gregorian civil date at a place (lat, lon, tz hours)
+  function dayReport(y, m, d, lat, lon, tz) {
+    const sr = sunEvent(y, m, d, lat, lon, true), ss = sunEvent(y, m, d, lat, lon, false);
+    const at = sr ?? (jdGreg(y, m, d) + (6 - tz) / 24);
+    const p = panchang(at);
+    const jdNoon = jdGreg(y, m, d) + 0.5;
+    const r = p.rashiSun; // solar month at sunrise
+    const solarNew = r <= 8 && m >= 4; // after Mesha sankranti in this Gregorian year
+    const vsChaitradi = (p.amanta >= 9 && m <= 4) ? y + 56 : y + 57;
+    const vsKartikadi = p.amanta <= 6 ? vsChaitradi - 1 : vsChaitradi;
+    const malYear = (r >= 4 && r <= 8 && m >= 8) ? y - 824 : y - 825;
+    return {
+      sunrise: sr, sunset: ss, p, jdn: Math.floor(jdNoon), wd: weekday(jdNoon),
+      saka: sakaCivil(y, m, d), vs: vsChaitradi, vsK: vsKartikadi, sakaLunar: vsChaitradi - 135,
+      solar: { rashi: N.rashi[r], tamil: N.tamil[r], mal: N.malayalam[r], ben: N.bengali[r], nep: N.nepali[r], idx: r },
+      bangabda: solarNew ? y - 593 : y - 594, nepalBS: solarNew ? y + 57 : y + 56, kollam: malYear,
+      kali: solarNew ? y + 3101 : y + 3100, ahar: ahargana(at),
+      hijri: hijri(jdNoon), maya: maya(jdNoon)
+    };
+  }
+  return { jdToJul, islamicToJD, jdGreg, jdJul, jdHist, jdToGreg, weekday, bodies, sunEvent, sunEventJ, eot, sunDec, obliquity, tt, crossing, panchang, dayReport, sakaCivil, hijri, maya, ahargana, newMoonNear, tithiName, N, norm };
+})();
+
+
+/* KAAL archive — researched content. Every line carries an evidence grade:
+   doc = documented (primary source, inscription or excavation) · att = attested (reported by one or later source)
+   rec = reconstructed (scholarly inference / dating) · comp = computed by KAAL · trad = tradition or belief · unk = not recoverable */
+const EV = {
+  doc: { label: 'Documented', desc: 'Recorded in a primary source, inscription or excavation report.' },
+  att: { label: 'Attested', desc: 'Reported by a single source, or by later writers quoting a lost one. Plausible, not independently confirmed.' },
+  rec: { label: 'Reconstructed', desc: 'A scholarly estimate or inference: dates from radiocarbon, readings of damaged evidence.' },
+  comp: { label: 'Computed', desc: 'Calculated by KAAL from orbital models. Approximate, and never an observation.' },
+  trad: { label: 'Tradition', desc: 'A belief, convention or popular account, presented as such.' },
+  unk: { label: 'Not recoverable', desc: 'Surviving evidence cannot tell us. KAAL leaves the gap visible rather than fill it.' }
+};
+
+const DEST = [
+{
+  id: 'mohenjo', name: 'Mohenjo-daro', place: 'Indus plain, Sindh (Pakistan)', zone: 'South Asia', lat: 27.33, lon: 68.14,
+  year: -2500, when: 'c. 2500 BCE', plate: 'bath', plateNo: 'I', motif: 'A city whose clock is lost',
+  caption: 'The Great Bath, drawn from excavation plans. Interpretive drawing, not a photograph.',
+  overview: ['One of the largest cities of the Indus (Harappan) civilisation: planned blocks, covered street drains, hundreds of wells and baked bricks made to shared proportions. Its script is still undeciphered, so we know its streets far better than its words.', 'doc'],
+  dateNote: ['No day, month or year can be recovered. Radiocarbon dating and stratigraphy place the city’s mature phase in roughly 2600–1900 BCE.', 'rec'],
+  told: ['Unknown. No calendar, sundial or timekeeping text has been identified, and the script cannot yet be read.', 'unk'],
+  weather: ['No observations exist. Climate studies reconstruct a monsoon-fed river plain; how far a weakening monsoon after about 2200 BCE contributed to the cities’ decline is still debated.', 'rec'],
+  events: [
+    [-2600, 'c. 2600 BCE', 'Mature urban phase begins across the Indus cities.', 'rec'],
+    [-1900, 'c. 1900 BCE', 'Large cities are gradually abandoned; settlement shifts to smaller sites.', 'rec'],
+    [1922, '1922', 'R. D. Banerji of the Archaeological Survey identifies the site’s antiquity.', 'doc'],
+    [1931, '1931', 'John Marshall publishes the excavation report that names the “Great Bath”.', 'doc'],
+    [1980, '1980', 'Inscribed as a UNESCO World Heritage Site.', 'doc']
+  ],
+  life: [
+    ['Drains before palaces', 'Houses had bathing platforms connected to brick-lined street drains. No building has been securely identified as a palace.', 'doc'],
+    ['Bricks by proportion', 'Bricks across Indus cities follow a common thickness-to-width-to-length ratio of about 1:2:4.', 'doc'],
+    ['Weights in a doubling series', 'Small cubical stone weights, found across the region, follow a standardised series in which each weight is double the last.', 'doc']
+  ],
+  culture: [
+    ['The Great Bath', 'A tank roughly 12 m by 7 m and 2.4 m deep, entered by stairs at each end. Most scholars read it as a place of ritual bathing; its exact use is inferred.', 'rec']
+  ],
+  dyk: [
+    ['The tank was made watertight with finely fitted bricks set in gypsum plaster, backed by a thick layer of bitumen, a natural tar.', 'doc'],
+    ['Thousands of short inscriptions survive on seals and tablets, and none can yet be read with confidence.', 'doc']
+  ],
+  sources: [['Harappa.com: The Great Bath of Mohenjo-daro', 'https://www.harappa.com/blog/great-bath-mohenjo-daro-c'], ['Harappa.com: The Great Bath, photographs and plan', 'https://www.harappa.com/blog/great-bath-mohenjo-daro-b']]
+},
+{
+  id: 'pataliputra', name: 'Pāṭaliputra', place: 'Ganges–Son confluence (Patna, Bihar)', zone: 'South Asia', lat: 25.61, lon: 85.14,
+  year: -300, when: 'c. 300 BCE', plate: 'palisade', plateNo: 'II', motif: 'A capital seen through a lost book',
+  caption: 'The timber wall as Megasthenes described it. Interpretive drawing, not a photograph.',
+  overview: ['Capital of the Maurya empire under Chandragupta. Our fullest outside description comes from Megasthenes, envoy of Seleucus I, but his book Indika is lost: it survives only in quotations by Strabo, Arrian and Diodorus, written centuries later.', 'att'],
+  dateNote: ['Megasthenes’ embassy is dated to around the turn of the 4th and 3rd centuries BCE; the exact years are uncertain.', 'rec'],
+  told: ['The Arthaśāstra, a treatise on statecraft whose date is debated, defines a unit called the nālikā, measured by water running out of a pierced pot.', 'att'],
+  weather: ['No observations exist. Greek writers drawing on Megasthenes report that India had two rainy seasons and gathered two harvests a year.', 'att'],
+  events: [
+    [-490, '5th c. BCE', 'Buddhist texts credit King Ajātaśatru of Magadha with fortifying the village of Pāṭaligrāma.', 'trad'],
+    [-321, 'c. 321 BCE', 'Chandragupta Maurya takes power at Pāṭaliputra.', 'rec'],
+    [-303, 'c. 303 BCE', 'Treaty with Seleucus I; Megasthenes is sent as envoy.', 'rec'],
+    [-268, 'c. 268–232 BCE', 'Reign of Aśoka, whose edicts are the earliest deciphered writing of the empire.', 'rec'],
+    [1912, '20th century', 'Excavations at Kumrahar and Bulandi Bagh in Patna uncover a pillared hall and timber palisade.', 'doc']
+  ],
+  life: [
+    ['A wall of 570 towers', 'As quoted by Arrian, Megasthenes gives the city 80 stadia by 15, inside a timber wall with 570 towers and 64 gates, and a moat.', 'att'],
+    ['Six boards of five', 'Strabo, quoting Megasthenes, describes city officers in six boards of five, covering crafts, foreigners, births and deaths, trade, manufactures and sales tax.', 'att'],
+    ['Built of wood', 'Arrian reports that riverside cities were built of timber, because brick would not survive the rains and floods.', 'att']
+  ],
+  culture: [
+    ['Philosophers at court', 'Greek accounts distinguish two kinds of thinkers, the “Brachmanes” and “Sarmanes”: Brahmins and śramaṇa ascetics.', 'att']
+  ],
+  dyk: [
+    ['Timbers of the palisade survived in Patna’s waterlogged ground and were excavated more than two thousand years later.', 'doc']
+  ],
+  sources: [['Arrian, Indica 10 (tr. Chinnock)', 'https://sententiaeantiquae.com/tag/pataliputra/'], ['Asia Education Foundation: What did Megasthenes see?', 'https://asiaeducation.edu.au/curriculum/history/details/investigation-4-greeks-come-to-india']]
+},
+{
+  id: 'alexandria', name: 'Alexandria', place: 'Nile delta coast (Egypt)', zone: 'Mediterranean', lat: 31.20, lon: 29.92,
+  year: -240, when: 'Summer solstice, c. 240 BCE', plate: 'shadow', plateNo: 'III', motif: 'Measuring the Earth with a shadow',
+  caption: 'The geometry of the measurement. Angles exaggerated for legibility.', live: 'solstice',
+  overview: ['Eratosthenes of Cyrene, head of the royal Library, compared the noon shadow in Alexandria with Syene to the south, where the solstice sun was said to light the bottom of a well, and estimated the Earth’s circumference at 250,000 stadia.', 'att'],
+  dateNote: ['The year is approximate. The story is preserved by Cleomedes, writing centuries later in a simplified textbook account.', 'att'],
+  told: ['Hellenistic Egypt counted twelve seasonal hours of daylight with sundials and water clocks; Ctesibius, working in Alexandria in this century, is credited with improving the water clock.', 'doc'],
+  weather: ['No observation survives. The method needed a clear noon sky on the solstice; whether it was one day’s measurement or a calculation from known values is uncertain.', 'unk'],
+  events: [
+    [-331, '331 BCE', 'Alexander founds the city.', 'doc'],
+    [-245, 'c. 245 BCE', 'Eratosthenes is called to Alexandria and later becomes chief librarian.', 'rec'],
+    [-240, 'c. 240 BCE', 'Circumference estimate: 50 × 5,000 stadia = 250,000 stadia.', 'att'],
+    [-238, '238 BCE', 'The Decree of Canopus orders a leap day every four years for the Egyptian calendar.', 'doc'],
+    [-30, '30 BCE', 'Egypt becomes a Roman province.', 'doc']
+  ],
+  life: [
+    ['A year that wandered', 'The Egyptian civil year had 365 days, twelve months of 30 plus five extra days, and no leap day, so its months slid slowly through the seasons.', 'doc'],
+    ['A reform that failed', 'The Canopus decree’s leap day was not kept; the fix only took hold with the Roman-era Alexandrian calendar.', 'doc']
+  ],
+  culture: [
+    ['The Mouseion', 'A royal research institution with the Library at its heart, where scholars were salaried by the Ptolemies.', 'doc']
+  ],
+  dyk: [
+    ['The measured angle, 7.2°, is one fiftieth of a circle. How accurate the result was depends on the length of a stadion, which historians still dispute.', 'att']
+  ],
+  sources: [['Britannica: Eratosthenes', 'https://www.britannica.com/biography/Eratosthenes'], ['APS News: Eratosthenes measures the Earth', 'https://www.aps.org/apsnews/2006/06/eratosthenes-measures-earth']]
+},
+{
+  id: 'pompeii', name: 'Pompeii', place: 'Bay of Naples (Italy)', zone: 'Mediterranean', lat: 40.75, lon: 14.49,
+  year: 79, when: '79 CE · 24 August, or later', date: { y: 79, m: 8, d: 24, cal: 'J' }, plate: 'vesuvius', plateNo: 'IV', motif: 'The seventh hour',
+  caption: 'Vesuvius and its column, after Pliny’s description. Interpretive drawing, not a photograph.', live: 'pompeii',
+  overview: ['Vesuvius buried Pompeii and Herculaneum. The only eyewitness account to survive is a pair of letters by Pliny the Younger to the historian Tacitus, written decades later about the day his uncle, Pliny the Elder, died.', 'doc'],
+  dateNote: ['The traditional date, 24 August, rests on copies of Pliny’s letter, and the copies disagree. A charcoal inscription found in 2018 records a date equal to 17 October, which some read as evidence for an autumn eruption; the Archaeological Park has since defended August.', 'doc'],
+  told: ['Pliny says his mother noticed the cloud hora fere septima, “about the seventh hour”. Romans split daylight into twelve hours, so their length changed with the season.', 'doc'],
+  weather: ['No measurement exists. Pliny compares the eruption cloud to an umbrella pine; the wind direction is reconstructed from where the ash fell, thickest to the southeast, toward Pompeii.', 'rec'],
+  events: [
+    [62, '62 or 63 CE', 'A strong earthquake damages the town; repairs are still under way in 79.', 'doc'],
+    [79, '79 CE', 'Eruption. Pliny the Elder dies at Stabiae during a rescue attempt.', 'doc'],
+    [1748, '1748', 'Excavation begins under the Bourbon kings of Naples.', 'doc'],
+    [2018, '2018', 'The House of the Garden yields the dated charcoal inscription.', 'doc']
+  ],
+  life: [
+    ['Walls as noticeboards', 'Painted election notices and scratched graffiti cover the town’s walls.', 'doc'],
+    ['Street food', 'Counters called thermopolia, with sunken jars, served food to passers-by.', 'doc'],
+    ['Signs of the season', 'Excavators have reported autumn fruits and lit braziers, evidence used in the debate over the month.', 'att']
+  ],
+  culture: [
+    ['Telling the hour', 'Many sundials have been found in the town; Roman hours were twelfths of daylight, longer in summer than in winter.', 'doc']
+  ],
+  dyk: [
+    ['Volcanologists still call this kind of tall, sustained eruption column “Plinian”, after Pliny’s description.', 'doc']
+  ],
+  sources: [['Archaeology magazine: New thoughts on Pompeii’s last day', 'https://archaeology.org/news/2018/10/16/181016-pompeii-date-inscription/'], ['History.com: When was Pompeii destroyed?', 'https://www.history.com/articles/pompeii-vesuvius-destruction-date']]
+},
+{
+  id: 'nalanda', name: 'Nālandā', place: 'South Bihar (India)', zone: 'South Asia', lat: 25.14, lon: 85.44,
+  year: 637, when: 'c. 637 CE', plate: 'vihara', plateNo: 'V', motif: 'Hours kept by shadow and water',
+  caption: 'Terraced temple and monastery cells, from the excavated site. Interpretive drawing, not a photograph.',
+  overview: ['The great Buddhist monastery of Nālandā drew students from across Asia. The Chinese pilgrim Xuanzang studied Yogācāra here under its aged abbot Śīlabhadra; a generation later the monk Yijing studied here too.', 'att'],
+  dateNote: ['Xuanzang left Chang’an in 629 and returned in 645. Alexander Cunningham, working from the accounts, placed his arrival at Nālandā in about March 637.', 'rec'],
+  told: ['Yijing described how Indian monasteries tracked the hours with shadow measurement and water clocks (nāḍikā), and struck a wooden gong, the gaṇḍī, to call monks together.', 'att'],
+  weather: ['No observations exist. Monastic life followed the monsoon: monks kept a rains retreat during the wet months.', 'doc'],
+  events: [
+    [450, '5th c. CE', 'The monastery is founded under Gupta patronage.', 'rec'],
+    [637, 'c. 637', 'Xuanzang arrives and studies with Śīlabhadra.', 'rec'],
+    [645, '645', 'Xuanzang returns to Chang’an with manuscripts.', 'doc'],
+    [675, '670s–680s', 'Yijing studies at Nālandā.', 'att'],
+    [1200, 'c. 1200', 'The monastery declines after raids during the Ghurid campaigns in Bihar; details are debated.', 'rec'],
+    [2016, '2016', 'The excavated remains are inscribed as a UNESCO World Heritage Site.', 'doc']
+  ],
+  life: [
+    ['1,510 teachers', 'Xuanzang’s account gives the number of teachers as about 1,510, ranked by how many collections of texts each could explain.', 'att'],
+    ['A wide curriculum', 'His biography lists Mahāyāna teaching, the doctrines of eighteen schools, and “worldly” books including the Vedas.', 'att']
+  ],
+  culture: [
+    ['An aged abbot', 'The pilgrim’s biography says Śīlabhadra was 106 years old: a claim we can only report.', 'att']
+  ],
+  dyk: [
+    ['The often-quoted “ten thousand monks” comes from a pilgrim’s biography. Excavated cells suggest a large community, but the true number is unknown.', 'rec']
+  ],
+  sources: [['84000: Yijing on monastery timekeeping (Toh 299 introduction)', 'https://84000.co/translation/toh299.pdf'], ['Wikipedia: Śīlabhadra', 'https://en.wikipedia.org/wiki/%C5%9A%C4%ABlabhadra']]
+},
+{
+  id: 'konark', name: 'Koṇārka', place: 'Bay of Bengal coast, Odisha (India)', zone: 'South Asia', lat: 19.89, lon: 86.09,
+  year: 1250, when: 'c. 1250 CE', plate: 'wheel', plateNo: 'VI', motif: 'A temple shaped as the Sun’s chariot',
+  caption: 'One of the chariot’s carved wheels. Interpretive drawing, not a photograph.',
+  overview: ['A temple to the sun god Sūrya, built as a stone chariot on 24 carved wheels drawn by horses. Inscriptions attribute it to Narasiṃhadeva I of the Eastern Ganga dynasty, who reigned 1238–64.', 'doc'],
+  dateNote: ['Built around 1250; the exact years of construction are not certain.', 'rec'],
+  told: ['Guides and many books say the wheels work as sundials, read from the shadows of the spokes. No contemporary source says they were designed to.', 'trad'],
+  weather: ['No observations exist. The temple stood near the shore in the 13th century and is now some distance inland, as the coastline has moved.', 'rec'],
+  events: [
+    [1238, '1238–64', 'Reign of Narasiṃhadeva I.', 'doc'],
+    [1250, 'c. 1250', 'The temple is built.', 'rec'],
+    [1903, '1903', 'The assembly hall is filled with sand and sealed to stop it collapsing.', 'doc'],
+    [1984, '1984', 'Inscribed as a UNESCO World Heritage Site.', 'doc'],
+    [2022, '2022', 'Work begins to remove the sand and restore the hall.', 'doc']
+  ],
+  life: [
+    ['Kings at leisure', 'Reliefs show royal hunts and military processions alongside dancers and musicians.', 'doc']
+  ],
+  culture: [
+    ['Six horses or seven?', 'Most descriptions give the chariot seven horses; UNESCO’s summary says six. KAAL shows the disagreement rather than choosing.', 'doc'],
+    ['Reading the wheels', 'The 24 wheels are often read as the hours of the day or the 24 fortnights of the year. These are interpretations, not documented intentions.', 'trad']
+  ],
+  dyk: [
+    ['European sailors called the temple the “Black Pagoda” and used it as a landmark from the sea.', 'doc']
+  ],
+  sources: [['UNESCO: Sun Temple, Konârak', 'https://whc.unesco.org/en/list/246'], ['Britannica: Sun Temple', 'https://www.britannica.com/place/Surya-Deula']]
+},
+{
+  id: 'hampi', name: 'Vijayanagara', place: 'Tungabhadra river, Hampi (Karnataka, India)', zone: 'South Asia', lat: 15.33, lon: 76.46,
+  year: 1520, when: 'c. 1520 CE', plate: 'gopura', plateNo: 'VII', motif: 'A city a visitor compared to Rome',
+  caption: 'Boulder hills, a temple gateway and the great platform. Interpretive drawing, not a photograph.',
+  overview: ['Capital of the Vijayanagara empire under Krishnadevaraya. The Portuguese trader Domingo Paes visited around 1520–22 and left one of the most detailed foreign accounts of the city at its height.', 'att'],
+  dateNote: ['Paes’s visit is dated to about 1520–22 from events he mentions; he gives no single date.', 'rec'],
+  told: ['Indian astronomical texts of the period divide the day into 60 ghaṭikās counted from sunrise. Paes does not say how the city kept its hours.', 'unk'],
+  weather: ['No observations exist. Paes credits irrigation works, aqueducts and artificial lakes for plentiful, cheap harvests in a dry region.', 'att'],
+  events: [
+    [1336, '1336', 'Traditional founding date of the city.', 'trad'],
+    [1509, '1509', 'Krishnadevaraya becomes king.', 'doc'],
+    [1520, '1520', 'Battle of Raichur against the Adil Shahi sultan of Bijapur.', 'doc'],
+    [1521, 'c. 1520–22', 'Domingo Paes visits the capital.', 'att'],
+    [1536, 'c. 1535–37', 'Fernão Nunes writes a chronicle of the kings.', 'att'],
+    [1565, '1565', 'After the battle of Talikota the city is sacked and abandoned.', 'doc'],
+    [1986, '1986', 'Inscribed as a UNESCO World Heritage Site.', 'doc']
+  ],
+  life: [
+    ['Markets of gems', 'Paes describes a busy market in precious stones and a prosperous, crowded city.', 'att'],
+    ['As large as Rome', 'He compared its size to Rome’s, with abundant greenery, aqueducts and lakes.', 'att']
+  ],
+  culture: [
+    ['Mahānavamī', 'Paes gives a long eyewitness description of the nine-day Mahānavamī festival, centred on a great platform he calls the House of Victory.', 'att'],
+    ['A poet-king', 'Krishnadevaraya patronised poets in several languages and is credited with the Telugu poem Āmuktamālyada.', 'doc']
+  ],
+  dyk: [
+    ['Paes’s and Nunes’s manuscripts were published in English by Robert Sewell in 1900, in a book titled A Forgotten Empire.', 'doc']
+  ],
+  sources: [['Sewell, A Forgotten Empire (Project Gutenberg)', 'https://www.gutenberg.org/ebooks/3310'], ['Wikipedia: Domingo Paes', 'https://en.wikipedia.org/wiki/Domingo_Paes']]
+},
+{
+  id: 'jaipur', name: 'Jaipur', place: 'Jantar Mantar, Rajasthan (India)', zone: 'South Asia', lat: 26.92, lon: 75.82,
+  year: 1734, when: '1734 CE', plate: 'yantra', plateNo: 'VIII', motif: 'A sundial the height of a nine-storey building',
+  caption: 'The Samrat Yantra’s gnomon and quadrants. Interpretive drawing, not a photograph.', live: 'jaipur',
+  overview: ['Sawai Jai Singh II, founder of Jaipur, built five observatories of masonry instruments. Jaipur’s, with 19 instruments, was completed in 1734 and is the largest and best preserved.', 'doc'],
+  dateNote: ['Several instruments existed by 1728; the observatory is described as complete in 1734, though building continued until 1738.', 'doc'],
+  told: ['The Samrat Yantra’s gnomon rises about 27 m. Its shadow on the quadrants gives local solar time, commonly said to within about two seconds.', 'doc'],
+  weather: ['KAAL holds no weather observations for 1734 Jaipur. The instruments recorded the sky, not the weather.', 'unk'],
+  events: [
+    [1724, '1724', 'The Delhi observatory is built, by most modern estimates.', 'rec'],
+    [1727, '1727', 'Jai Singh founds Jaipur as his new capital.', 'doc'],
+    [1728, '1728', 'Instruments rise in Jaipur; envoys are sent abroad to gather astronomical data.', 'att'],
+    [1734, '1734', 'The Jaipur observatory is completed.', 'doc'],
+    [2010, '2010', 'Inscribed as a UNESCO World Heritage Site.', 'doc']
+  ],
+  life: [
+    ['Large to be precise', 'Size was the strategy: the bigger the instrument, the finer the divisions its shadow could be read against.', 'doc']
+  ],
+  culture: [
+    ['Shared astronomy', 'UNESCO describes the observatory as Ptolemaic positional astronomy of a kind shared by many civilisations, rather than a single tradition.', 'doc']
+  ],
+  dyk: [
+    ['Four of Jai Singh’s five observatories survive. The one at Mathura was dismantled in the mid-19th century and its stone reused.', 'doc']
+  ],
+  sources: [['Wikipedia: Jantar Mantar, Jaipur', 'https://en.wikipedia.org/wiki/Jantar_Mantar,_Jaipur'], ['Incredible India: Jantar Mantar', 'https://www.incredibleindia.gov.in/en/rajasthan/jaipur/jantar-mantar']]
+},
+{
+  id: 'paris', name: 'Paris', place: 'Seine (France)', zone: 'Europe', lat: 48.86, lon: 2.35,
+  year: 1794, when: '22 September 1794 · 1 Vendémiaire, Year III', date: { y: 1794, m: 9, d: 22, cal: 'G' }, plate: 'decimal', plateNo: 'IX', motif: 'Ten hours in a day',
+  caption: 'A ten-hour dial of the kind made in the 1790s. Interpretive drawing, not a photograph.', live: 'decimal',
+  overview: ['Revolutionary France rebuilt time from zero: twelve months of 30 days plus five or six extra days, ten-day weeks called décades, and days of 10 hours, each of 100 minutes of 100 seconds. This was New Year’s Day of Year III.', 'doc'],
+  dateNote: ['Year I was backdated to 22 September 1792, the day after the monarchy was abolished. Each year began at the autumn equinox.', 'doc'],
+  told: ['In decimal time the day ends at 10 and noon is 5. The law lasted about 17 months: decimal hours were suspended on 18 Germinal Year III (7 April 1795).', 'doc'],
+  weather: ['The month names are a weather calendar for northern France: Brumaire (mist), Frimaire (frost), Nivôse (snow), Pluviôse (rain), Ventôse (wind). They describe seasons, not observations.', 'doc'],
+  events: [
+    [1792, '22 Sep 1792', 'The Republic is proclaimed; later fixed as day one of Year I.', 'doc'],
+    [1793, 'Autumn 1793', 'The National Convention adopts the new calendar and decimal time.', 'doc'],
+    [1794, '22 Sep 1794', 'Year III begins.', 'doc'],
+    [1795, '7 Apr 1795', 'Decimal time is suspended.', 'doc'],
+    [1806, '1 Jan 1806', 'The Gregorian calendar is restored.', 'doc']
+  ],
+  life: [
+    ['Two clocks on one face', 'Clockmakers sold dials showing decimal and ordinary hours together, to help people convert.', 'doc'],
+    ['One rest day in ten', 'The tenth day of each décade, décadi, replaced Sunday as the day of rest.', 'doc']
+  ],
+  culture: [
+    ['Days named for things', 'Each day of the year was named for a plant, animal or tool in place of a saint.', 'doc']
+  ],
+  dyk: [
+    ['The calendar outlived decimal hours by more than ten years: Napoleon ended it from 1 January 1806.', 'doc']
+  ],
+  sources: [['Mental Floss: Decimal time, how the French made a 10-hour day', 'https://www.mentalfloss.com/history/decimal-time-how-french-made-10-hour-day'], ['Engelsberg Ideas: The invention of Year Zero', 'https://engelsbergideas.com/notebook/the-invention-of-year-zero/']]
+},
+{
+  id: 'washington', name: 'Washington, D.C.', place: 'Potomac (United States)', zone: 'Americas', lat: 38.90, lon: -77.04,
+  year: 1884, when: '13 October 1884', date: { y: 1884, m: 10, d: 13, cal: 'G' }, plate: 'globe', plateNo: 'X', motif: 'Choosing where the day begins',
+  caption: 'The meridian of Greenwich on a graticule globe. Diagram, not a photograph.', live: 'meridian',
+  overview: ['At President Chester Arthur’s invitation, 41 delegates from 25 or 26 nations (counts differ) met to choose “a common zero of longitude and standard of time reckoning throughout the world”.', 'doc'],
+  dateNote: ['The vote for Greenwich was taken on 13 October; the resolutions were formally adopted on 22 October.', 'doc'],
+  told: ['Washington kept its own local mean time, about 5 h 8 min behind Greenwich. American railways had switched to standard time zones the previous November.', 'doc'],
+  weather: ['Weather was being recorded in Washington at the time, but KAAL’s sample archive does not include those values.', 'unk'],
+  events: [
+    [1883, 'Nov 1883', 'US and Canadian railways adopt standard time zones.', 'doc'],
+    [1884, '1 Oct 1884', 'The conference opens.', 'doc'],
+    [1884.8, '13 Oct 1884', 'Greenwich wins 22 to 1. San Domingo votes against; France and Brazil abstain.', 'doc'],
+    [1884.9, '22 Oct 1884', 'Resolutions adopted, including a “universal day” starting at Greenwich midnight.', 'doc'],
+    [1911, '1911', 'France moves its legal time onto a Greenwich basis.', 'doc']
+  ],
+  life: [
+    ['Every town its own noon', 'Before standard time, clocks were set to local noon, so neighbouring towns kept slightly different times.', 'doc']
+  ],
+  culture: [
+    ['Only a recommendation', 'The resolutions bound no one: each government decided for itself whether to use them.', 'doc']
+  ],
+  dyk: [
+    ['Counting longitude east and west up to 180° passed by only 14 votes to 5, with 6 abstaining.', 'doc']
+  ],
+  sources: [['Protocols of the conference (Project Gutenberg)', 'https://www.gutenberg.org/ebooks/17759'], ['Wikipedia: International Meridian Conference', 'https://en.wikipedia.org/wiki/International_Meridian_Conference']]
+},
+{
+  id: 'bombay', name: 'Bombay', place: 'Arabian Sea coast (Mumbai, India)', zone: 'South Asia', lat: 18.93, lon: 72.83,
+  year: 1906, when: '1 January 1906', date: { y: 1906, m: 1, d: 1, cal: 'G' }, plate: 'clocks', plateNo: 'XI', motif: 'A city that kept its own time',
+  caption: 'Two clocks, 39 minutes apart. Diagram, not a photograph.', live: 'bombay',
+  overview: ['Indian Standard Time, set on the meridian of 82.5° E, came into force on this day. Bombay refused: the city kept its own Bombay Time, 39 minutes behind, until 1955.', 'doc'],
+  dateNote: ['1 January 1906, Gregorian calendar.', 'doc'],
+  told: ['Bombay Time ran at UTC+4:51, Calcutta Time at about UTC+5:53, and the new standard at UTC+5:30.', 'doc'],
+  weather: ['Bombay’s Colaba observatory kept weather records in this period, but KAAL’s sample archive does not include those values.', 'unk'],
+  events: [
+    [1884, '1884', 'Bombay Time and Calcutta Time become official time zones.', 'doc'],
+    [1905, '1905', 'Curzon’s partition of Bengal; opposing standard time becomes a way to protest it.', 'att'],
+    [1906, '1 Jan 1906', 'Indian Standard Time comes into force.', 'doc'],
+    [1906.5, '1906', 'About 15,000 people petition to return to Bombay Time; mill workers strike over new schedules.', 'att'],
+    [1948, '1948', 'Calcutta Time is abandoned.', 'doc'],
+    [1955, '1955', 'Bombay Time is abandoned.', 'doc']
+  ],
+  life: [
+    ['Clocks as protest', 'Municipal clocks stayed on Bombay Time, and philanthropists paid for public clocks that showed it.', 'att']
+  ],
+  culture: [
+    ['A time that survives', 'Reports say some Parsi fire temples still set their rituals by Bombay Time.', 'att']
+  ],
+  dyk: [
+    ['Bombay was not alone: Calcutta also kept its own time, until 1948.', 'doc']
+  ],
+  sources: [['Wikipedia: Bombay Time', 'https://en.wikipedia.org/wiki/Bombay_Time'], ['Live History India: When setting the clock divided the subcontinent', 'https://livehistoryindia.com/story/eras/indian-standard-time']]
+}
+];
+
+/* Cosmic frameworks */
+const YUGA = {
+  satya: { name: 'Satya (Kṛta) Yuga', dev: 'सत्य युग', yrs: 1728000, div: 4800, ev: 'trad',
+    t: 'The first and longest age. Texts such as the Manusmṛti picture dharma as a bull standing on four legs in this age, losing one in each age that follows.' },
+  treta: { name: 'Tretā Yuga', dev: 'त्रेता युग', yrs: 1296000, div: 3600, ev: 'trad',
+    t: 'Three quarters of the first age. Epic tradition places the story of Rāma here.' },
+  dvapara: { name: 'Dvāpara Yuga', dev: 'द्वापर युग', yrs: 864000, div: 2400, ev: 'trad',
+    t: 'Half the length of the first age. Tradition associates its close with Kṛṣṇa and the Mahābhārata war.' },
+  kali: { name: 'Kali Yuga', dev: 'कलि युग', yrs: 432000, div: 1200, ev: 'trad',
+    t: 'The present age in this reckoning, a quarter of the first. Āryabhaṭa’s figures fix its start at midnight, 17/18 February 3102 BCE, at Ujjain; the arithmetic places its end in 428,899 CE.' }
+};
+const MANUS = ['Svāyambhuva', 'Svārociṣa', 'Uttama', 'Tāmasa', 'Raivata', 'Cākṣuṣa', 'Vaivasvata'];
+const JAIN = [
+  ['Suṣamā-suṣamā', '4 koṭākoṭi sāgaropama', 'Utmost happiness; wish-fulfilling trees provide everything.'],
+  ['Suṣamā', '3 koṭākoṭi sāgaropama', 'Happiness, slowly diminishing.'],
+  ['Suṣamā-duṣamā', '2 koṭākoṭi sāgaropama', 'Happiness mixed with sorrow; the first tīrthaṅkara appears near its end.'],
+  ['Duṣamā-suṣamā', '1 koṭākoṭi sāgaropama less 42,000 years', 'Sorrow mixed with happiness; the remaining 23 tīrthaṅkaras, including Mahāvīra, appear.'],
+  ['Duṣamā', '21,000 years', 'Sorrow. The present period, said to have begun 3 years and 8½ months after Mahāvīra’s nirvāṇa.'],
+  ['Duṣamā-duṣamā', '21,000 years', 'Extreme sorrow, before the ascending half-cycle turns the wheel back.']
+];
+const YUK = [ // Sri Yukteswar, The Holy Science (1894)
+  ['Satya (descending)', -11501, -6701], ['Tretā (descending)', -6701, -3101], ['Dvāpara (descending)', -3101, -701], ['Kali (descending)', -701, 499],
+  ['Kali (ascending)', 499, 1699], ['Dvāpara (ascending)', 1699, 4099], ['Tretā (ascending)', 4099, 7699], ['Satya (ascending)', 7699, 12499]
+];
+// Scale of kāla (seconds), Surya Siddhanta & Puranic units; modern references in steel
+const LADDER = [
+  ['Prāṇa', 'one breath', 4, 'trad'], ['Pala (vināḍī)', '6 prāṇas', 24, 'trad'], ['Ghaṭikā (nāḍī)', '60 palas · 24 min', 1440, 'trad'],
+  ['Muhūrta', '2 ghaṭikās · 48 min', 2880, 'trad'], ['Ahorātra', 'a day and night · 60 ghaṭikās', 86400, 'trad'], ['Pakṣa', 'a lunar fortnight', 15 * 86400, 'trad'],
+  ['Varṣa', 'a year', 31557600, 'trad'], ['Divya varṣa', 'a year of the gods · 360 human years', 360 * 31557600, 'trad'],
+  ['Kali Yuga', '432,000 years', 432000 * 31557600, 'trad'], ['Mahāyuga', '4,320,000 years', 4320000 * 31557600, 'trad'],
+  ['Manvantara', '71 mahāyugas', 71 * 4320000 * 31557600, 'trad'], ['Kalpa', 'a day of Brahmā · 4.32 billion years', 4.32e9 * 31557600, 'trad'],
+  ['Life of Brahmā', '100 Brahmā years · 311 trillion years', 311.04e12 * 31557600, 'trad'],
+  ['A human life', 'about 80 years', 80 * 31557600, 'ref'], ['Written history', 'about 5,000 years', 5000 * 31557600, 'ref'],
+  ['Age of the Earth', 'about 4.54 billion years, geology', 4.54e9 * 31557600, 'ref'], ['Age of the universe', 'about 13.8 billion years, cosmology', 13.8e9 * 31557600, 'ref']
+];
+
+/* Cultural time */
+const LIMBS = [
+  ['tithi', 'Tithi', 'Lunar day', 'The time the Moon takes to gain 12° on the Sun. Thirty make a lunar month; each lasts roughly 20 to 27 hours, so a tithi can be skipped in the day-by-day count or run across two sunrises.'],
+  ['vara', 'Vāra', 'Weekday', 'The day from one sunrise to the next, named for the Sun, Moon, Mars, Mercury, Jupiter, Venus and Saturn.'],
+  ['nak', 'Nakṣatra', 'Lunar mansion', 'Which of 27 equal divisions of the sidereal zodiac, 13°20′ each, the Moon is passing through. The Moon spends about a day in each.'],
+  ['yoga', 'Yoga', 'Sum of Sun and Moon', 'The sidereal longitudes of the Sun and Moon added together, divided into 27 parts of 13°20′. It corresponds to no single visible event in the sky.'],
+  ['karana', 'Karaṇa', 'Half a tithi', 'Each 6° of the Moon’s gain on the Sun. Seven movable karaṇas cycle eight times a month; four fixed ones fall once, around the new moon.']
+];
+const PLACES = [
+  ['ujjain', 'Ujjain', 23.18, 75.78, 5.5], ['delhi', 'New Delhi', 28.61, 77.21, 5.5], ['mumbai', 'Mumbai', 19.08, 72.88, 5.5],
+  ['chennai', 'Chennai', 13.08, 80.27, 5.5], ['kolkata', 'Kolkata', 22.57, 88.36, 5.5], ['tvm', 'Thiruvananthapuram', 8.52, 76.94, 5.5],
+  ['ahmedabad', 'Ahmedabad', 23.02, 72.57, 5.5], ['guwahati', 'Guwahati', 26.14, 91.74, 5.5], ['kathmandu', 'Kathmandu', 27.72, 85.32, 5.75], ['dhaka', 'Dhaka', 23.81, 90.41, 6]
+];
+const REGIONS = [
+  ['North and central India', 'Lunisolar, pūrṇimānta: months run full moon to full moon', 'Chaitra Śukla Pratipadā', 'Vikram Saṃvat is the common era; the dark fortnight takes the name of the coming month.'],
+  ['Maharashtra, Goa, Karnataka, Andhra Pradesh, Telangana', 'Lunisolar, amānta: months run new moon to new moon', 'Gudi Padwa / Ugadi, Chaitra Śukla Pratipadā', 'The same day as the north, but a fortnight’s difference in what every month is called.'],
+  ['Gujarat', 'Lunisolar, amānta', 'The day after Diwali (Kārtika Śukla Pratipadā)', 'Vikram Saṃvat counted from Kārtika, so its year number changes about seven months later than in the north.'],
+  ['Tamil Nadu', 'Sidereal solar: months follow the Sun through the signs', 'Puthandu, Chithirai 1, at the Sun’s entry into Meṣa', 'Festivals still use tithi and nakṣatra within solar months.'],
+  ['Kerala', 'Sidereal solar, Kollam era', 'Chingam 1, at the Sun’s entry into Siṃha (Aug–Sep)', 'Vishu marks the Sun’s entry into Meṣa; Onam falls on Thiruvonam nakṣatra in Chingam.'],
+  ['West Bengal, Assam, Odisha, Tripura', 'Sidereal solar', 'Pohela Boishakh, Bohag Bihu, Pana Sankranti, in mid-April', 'Each uses a different rule for which civil day a new solar month begins.'],
+  ['Bangladesh', 'Revised solar (Bangla) calendar', 'Pohela Boishakh, fixed on 14 April', 'Reformed to fixed month lengths, so it no longer follows the sidereal Sun.'],
+  ['Punjab and Sikh communities', 'Bikrami lunisolar and solar, or Nanakshahi', 'Vaisakhi, at the Sun’s entry into Meṣa', 'Which calendar sets Sikh observances, Bikrami or the Nanakshahi introduced in 2003, is contested.'],
+  ['Nepal', 'Bikram Sambat, sidereal solar (official)', 'Baishakh 1, mid-April', 'Month lengths of 29 to 32 days are fixed each year by an official committee.'],
+  ['Muslim communities', 'Hijri, lunar, by moon sighting', '1 Muharram', 'No intercalation, so it moves about 11 days earlier each solar year; Eid can differ by a day between cities.'],
+  ['Parsi communities', 'Shahenshahi, 365 days with no leap day', 'Navroz, which now falls in August in India', 'Its new year has drifted far from the spring equinox it once marked.'],
+  ['Jain communities', 'Lunisolar, Vīra Nirvāṇa Saṃvat era', 'The day after Diwali', 'The era is counted from Mahāvīra’s nirvāṇa, traditionally 527 BCE.']
+];
+
+/* Engraved "archival plates" — interpretive drawings, generated as SVG. */
+const PLATES = (() => {
+  const G = 'var(--gold)', B = 'var(--bronze)', P = 'var(--parch)', S = 'var(--steel)';
+  const f = n => +n.toFixed(1);
+  let uid = 0;
+  function frame(inner, label, p) {
+    return `<svg viewBox="0 0 800 500" role="img" aria-label="${label}" preserveAspectRatio="xMidYMid slice">
+<defs>
+<radialGradient id="${p}sky" cx="50%" cy="20%" r="85%"><stop offset="0" stop-color="#1a2640"/><stop offset="1" stop-color="#090e19"/></radialGradient>
+<pattern id="${p}h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="${G}" stroke-width="1" opacity=".38"/></pattern>
+<pattern id="${p}hx" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="5" stroke="${B}" stroke-width="1" opacity=".55"/></pattern>
+<pattern id="${p}st" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".8" fill="${P}" opacity=".35"/><circle cx="7" cy="7" r=".6" fill="${P}" opacity=".25"/></pattern>
+<pattern id="${p}w" width="40" height="10" patternUnits="userSpaceOnUse"><path d="M0 5 Q10 1 20 5 T40 5" fill="none" stroke="${S}" stroke-width="1" opacity=".45"/></pattern>
+</defs>
+<rect width="800" height="500" fill="url(#${p}sky)"/>
+${stars(p)}
+${inner}
+<rect x="10" y="10" width="780" height="480" fill="none" stroke="${G}" stroke-width="1" opacity=".6"/>
+<rect x="16" y="16" width="768" height="468" fill="none" stroke="${G}" stroke-width=".5" opacity=".35"/>
+</svg>`;
+  }
+  function stars(p) {
+    let s = '', seed = p.length * 97 + 13;
+    const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 46; i++) s += `<circle cx="${f(30 + rnd() * 740)}" cy="${f(28 + rnd() * 170)}" r="${f(.4 + rnd() * .9)}" fill="${P}" opacity="${f(.2 + rnd() * .5)}"/>`;
+    return s;
+  }
+  const sun = (x, y, r, rays = 16) => {
+    let s = `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${G}" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="${r * .62}" fill="${G}" opacity=".18"/>`;
+    for (let i = 0; i < rays; i++) { const a = i / rays * Math.PI * 2, r1 = r + 6, r2 = r + (i % 2 ? 14 : 24); s += `<line x1="${f(x + Math.cos(a) * r1)}" y1="${f(y + Math.sin(a) * r1)}" x2="${f(x + Math.cos(a) * r2)}" y2="${f(y + Math.sin(a) * r2)}" stroke="${G}" stroke-width="1" opacity=".7"/>`; }
+    return s;
+  };
+
+  const draw = {
+    bath(p) { // Mohenjo-daro, Great Bath with the later stupa mound behind
+      let s = `<path d="M380 205 Q450 160 540 150 L590 128 Q640 100 690 128 L735 150 Q770 170 790 205 Z" fill="url(#${p}h)" stroke="${G}" stroke-width="1"/>
+<path d="M612 112 a28 28 0 0 1 56 0 Z" fill="url(#${p}hx)" stroke="${G}"/><rect x="633" y="76" width="14" height="10" fill="none" stroke="${G}"/>
+<line x1="20" y1="205" x2="780" y2="205" stroke="${G}" opacity=".5"/>
+<polygon points="120,250 680,250 770,440 30,440" fill="#101a2c" stroke="${G}" stroke-width="1.2"/>`;
+      for (let x = 140; x <= 660; x += 34) s += `<rect x="${x}" y="230" width="12" height="20" fill="url(#${p}h)" stroke="${G}" stroke-width=".8"/>`;
+      s += `<polygon points="220,282 580,282 576,304 224,304" fill="url(#${p}hx)" stroke="${G}"/>`;
+      for (let y = 287; y < 304; y += 5) s += `<line x1="${222 + (y - 282) * .18}" y1="${y}" x2="${578 - (y - 282) * .18}" y2="${y}" stroke="${G}" stroke-width=".5" opacity=".6"/>`;
+      s += `<polygon points="224,304 576,304 632,404 168,404" fill="url(#${p}w)" stroke="${G}"/><polygon points="224,304 576,304 632,404 168,404" fill="${S}" opacity=".08"/>`;
+      for (let i = 0; i < 5; i++) { const y = 282 + i * 4.4; s += `<line x1="${372 - i}" y1="${y}" x2="${428 + i}" y2="${y}" stroke="${P}" stroke-width="1"/>`; }
+      for (let i = 0; i < 7; i++) { const y = 404 - i * 7, w = 44 + i * 1.5; s += `<line x1="${400 - w}" y1="${y}" x2="${400 + w}" y2="${y}" stroke="${P}" stroke-width="1.2"/>`; }
+      s += `<polygon points="30,440 770,440 770,466 30,466" fill="none" stroke="${G}"/>`;
+      for (let r = 0; r < 3; r++) for (let x = 30 + (r % 2) * 14; x < 770; x += 28) s += `<line x1="${x}" y1="${440 + r * 8.6}" x2="${x}" y2="${448.6 + r * 8.6}" stroke="${G}" stroke-width=".6" opacity=".55"/>`;
+      for (let r = 1; r < 3; r++) s += `<line x1="30" y1="${440 + r * 8.6}" x2="770" y2="${440 + r * 8.6}" stroke="${G}" stroke-width=".6" opacity=".55"/>`;
+      return s;
+    },
+    palisade(p) { // Pataliputra, timber wall over the Ganges
+      let s = sun(640, 132, 34) + `<line x1="20" y1="300" x2="780" y2="300" stroke="${G}" opacity=".5"/>`;
+      for (let x = 30; x < 772; x += 9) { const h = 92 + ((x * 7) % 9); s += `<polygon points="${x},300 ${x + 7},300 ${x + 7},${300 - h} ${x + 3.5},${300 - h - 8} ${x},${300 - h}" fill="url(#${p}hx)" stroke="${G}" stroke-width=".6"/>`; }
+      for (const x of [90, 230, 520, 660]) s += `<rect x="${x}" y="150" width="34" height="150" fill="#0f1828" stroke="${G}"/><polygon points="${x - 8},150 ${x + 42},150 ${x + 17},122" fill="url(#${p}h)" stroke="${G}"/><rect x="${x + 12}" y="170" width="10" height="16" fill="none" stroke="${P}" stroke-width=".8"/><rect x="${x + 12}" y="210" width="10" height="16" fill="none" stroke="${P}" stroke-width=".8"/>`;
+      s += `<rect x="350" y="170" width="100" height="130" fill="#0f1828" stroke="${G}" stroke-width="1.2"/><path d="M366 300 V230 a34 34 0 0 1 68 0 V300" fill="url(#${p}h)" stroke="${P}"/><polygon points="340,170 460,170 400,128" fill="url(#${p}hx)" stroke="${G}"/>`;
+      s += `<rect x="20" y="304" width="760" height="10" fill="${S}" opacity=".12"/><rect x="20" y="330" width="760" height="150" fill="url(#${p}w)"/>`;
+      for (const [x, y] of [[170, 380], [470, 420], [640, 372]]) s += `<path d="M${x} ${y} q40 16 80 0 l-8 10 h-64 z" fill="url(#${p}h)" stroke="${G}"/><line x1="${x + 40}" y1="${y + 2}" x2="${x + 40}" y2="${y - 36}" stroke="${P}"/><path d="M${x + 40} ${y - 34} l22 18 h-22z" fill="${P}" opacity=".35"/>`;
+      return s;
+    },
+    shadow(p) { // Alexandria / Syene geometry
+      const cx = 400, cy = 1150, R = 900, th = -15 * Math.PI / 180;
+      const ax = cx + R * Math.sin(th), ay = cy - R * Math.cos(th);
+      let s = `<path d="M60 ${f(cy - Math.sqrt(R * R - 340 * 340))} A${R} ${R} 0 0 1 740 ${f(cy - Math.sqrt(R * R - 340 * 340))} L740 500 L60 500 Z" fill="url(#${p}h)" stroke="${G}" stroke-width="1.4"/>`;
+      for (let x = 160; x <= 640; x += 40) s += `<line x1="${x}" y1="40" x2="${x}" y2="${x === 400 ? 250 : 190}" stroke="${G}" stroke-width="1" stroke-dasharray="5 5" opacity=".75"/>`;
+      s += sun(400, 34, 14, 12);
+      // gnomons along radial directions
+      const nx = Math.sin(th), ny = -Math.cos(th);
+      s += `<line x1="${f(ax)}" y1="${f(ay)}" x2="${f(ax + nx * 70)}" y2="${f(ay + ny * 70)}" stroke="${P}" stroke-width="3"/>`;
+      const sx = ax + nx * 70, sy = ay + ny * 70;
+      // shadow: sun ray through gnomon tip hits ground
+      s += `<line x1="${f(sx)}" y1="${f(sy)}" x2="${f(sx)}" y2="${f(ay + 4)}" stroke="${G}" stroke-width="1"/><path d="M${f(ax)} ${f(ay)} L${f(sx + 1)} ${f(ay + 6)}" stroke="#05080f" stroke-width="5"/>`;
+      s += `<path d="M${f(ax + nx * 46)} ${f(ay + ny * 46)} A46 46 0 0 1 ${f(ax + nx * 46 + 12)} ${f(ay + ny * 46 + 1)}" fill="none" stroke="${G}" stroke-width="1.4"/>`;
+      s += `<rect x="392" y="220" width="16" height="30" fill="#05080f" stroke="${P}"/><line x1="400" y1="190" x2="400" y2="250" stroke="${G}" stroke-width="1.6"/>`;
+      s += `<line x1="${f(ax)}" y1="${f(ay)}" x2="${f(ax + (cx - ax) * .27)}" y2="${f(ay + (cy - ay) * .27)}" stroke="${P}" stroke-dasharray="2 4"/><line x1="400" y1="250" x2="400" y2="490" stroke="${P}" stroke-dasharray="2 4"/>`;
+      s += `<path d="M${f(ax + 130 * Math.sin(th))} 250 A30 30 0 0 0 400 250" fill="none" stroke="none"/>`;
+      s += `<text x="${f(ax - 10)}" y="${f(ay + 30)}" class="pl" text-anchor="end">Alexandria</text><text x="414" y="276" class="pl">Syene</text>`;
+      s += `<text x="${f(ax + 40)}" y="${f(ay - 86)}" class="pl gd">7.2°</text><text x="420" y="470" class="pl gd">the same angle at Earth’s centre</text>`;
+      s += `<text x="${f((ax + 400) / 2 - 20)}" y="${f(ay - 22)}" class="pl">5,000 stadia</text><text x="560" y="120" class="pl">parallel rays of the noon Sun</text>`;
+      return s;
+    },
+    vesuvius(p) {
+      let s = `<rect x="20" y="360" width="440" height="120" fill="url(#${p}w)"/><line x1="20" y1="360" x2="780" y2="360" stroke="${G}" opacity=".5"/>`;
+      s += `<path d="M230 360 L360 258 L410 270 L455 250 L500 222 L548 252 L720 360 Z" fill="url(#${p}h)" stroke="${G}" stroke-width="1.3"/>`;
+      s += `<path d="M492 222 C486 180 506 150 490 110 M510 222 C516 180 500 150 516 110" fill="none" stroke="${P}" stroke-width="1.2"/>`;
+      const puffs = [[400, 86, 30], [440, 70, 34], [486, 62, 38], [534, 66, 36], [578, 76, 32], [618, 90, 28], [654, 104, 24], [462, 98, 26], [520, 100, 30], [580, 108, 26]];
+      for (const [x, y, r] of puffs) s += `<circle cx="${x}" cy="${y}" r="${r}" fill="#121b2c" stroke="${P}" stroke-width="1"/>`;
+      for (const [x, y, r] of puffs) s += `<circle cx="${x}" cy="${y}" r="${r * .7}" fill="url(#${p}st)"/>`;
+      for (let i = 0; i < 26; i++) { const x = 560 + i * 9, y = 116 + (i % 5) * 6; s += `<line x1="${x}" y1="${y}" x2="${x + 34}" y2="${y + 120}" stroke="${P}" stroke-width=".6" opacity=".35"/>`; }
+      for (let i = 0; i < 7; i++) { const x = 50 + i * 30; s += `<rect x="${x}" y="384" width="10" height="84" fill="url(#${p}hx)" stroke="${G}" stroke-width=".8"/><rect x="${x - 3}" y="380" width="16" height="5" fill="${G}" opacity=".5"/>`; }
+      s += `<rect x="40" y="370" width="220" height="10" fill="none" stroke="${G}"/><rect x="30" y="468" width="250" height="8" fill="none" stroke="${G}"/>`;
+      return s;
+    },
+    vihara(p) {
+      let s = `<line x1="20" y1="390" x2="780" y2="390" stroke="${G}" opacity=".5"/><path d="M640 80 a26 26 0 1 0 22 40 a20 20 0 1 1 -22 -40z" fill="${P}" opacity=".7"/>`;
+      for (let i = 0; i < 5; i++) { const w = 380 - i * 64, y = 390 - (i + 1) * 40, x = 540 - w / 2; s += `<rect x="${x}" y="${y}" width="${w}" height="40" fill="${i % 2 ? '#0f1828' : `url(#${p}hx)`}" stroke="${G}"/>`; for (const cx of [x + 6, x + w - 22]) s += `<rect x="${cx}" y="${y - 14}" width="16" height="14" fill="none" stroke="${P}" stroke-width=".8"/><path d="M${cx} ${y - 14} a8 8 0 0 1 16 0" fill="none" stroke="${P}" stroke-width=".8"/>`; }
+      for (let i = 0; i < 16; i++) { const y = 390 - i * 12.5; s += `<line x1="${520 - i * .4}" y1="${y}" x2="${560 + i * .4}" y2="${y}" stroke="${P}" stroke-width="1"/>`; }
+      s += `<polygon points="40,390 320,390 320,250 60,280" fill="#0f1828" stroke="${G}"/>`;
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) { const x = 64 + i * 28, y = 300 + r * 46 - (9 - i) * 1.8; s += `<rect x="${x}" y="${y}" width="14" height="24" fill="url(#${p}h)" stroke="${P}" stroke-width=".7"/>`; }
+      for (const x of [700, 744]) s += `<line x1="${x}" y1="390" x2="${x + 4}" y2="290" stroke="${G}" stroke-width="2"/><path d="M${x + 4} 290 q-30 6 -40 26 M${x + 4} 290 q30 4 40 24 M${x + 4} 290 q-18 -14 -36 -12 M${x + 4} 290 q20 -16 38 -10" fill="none" stroke="${G}" stroke-width="1.3"/>`;
+      return s;
+    },
+    wheel(p) {
+      const cx = 400, cy = 250;
+      let s = `<circle cx="${cx}" cy="${cy}" r="214" fill="url(#${p}h)" opacity=".5"/><circle cx="${cx}" cy="${cy}" r="206" fill="#0f1828" stroke="${G}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="178" fill="#0a111e" stroke="${G}" stroke-width="1.2"/>`;
+      for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2; s += `<circle cx="${f(cx + Math.cos(a) * 192)}" cy="${f(cy + Math.sin(a) * 192)}" r="4" fill="none" stroke="${P}" stroke-width=".8"/>`; }
+      for (let i = 0; i < 16; i++) {
+        const a = i / 16 * Math.PI * 2 - Math.PI / 2, w = i % 2 ? 4 : 14, c = Math.cos(a), sn = Math.sin(a), px = -sn * w, py = c * w;
+        s += `<polygon points="${f(cx + c * 44 + px)},${f(cy + sn * 44 + py)} ${f(cx + c * 178 + px * .7)},${f(cy + sn * 178 + py * .7)} ${f(cx + c * 178 - px * .7)},${f(cy + sn * 178 - py * .7)} ${f(cx + c * 44 - px)},${f(cy + sn * 44 - py)}" fill="${i % 2 ? '#0f1828' : `url(#${p}hx)`}" stroke="${G}" stroke-width="1"/>`;
+        if (!(i % 2)) s += `<circle cx="${f(cx + c * 112)}" cy="${f(cy + sn * 112)}" r="17" fill="#0f1828" stroke="${P}"/><circle cx="${f(cx + c * 112)}" cy="${f(cy + sn * 112)}" r="9" fill="url(#${p}st)" stroke="${G}" stroke-width=".6"/>`;
+      }
+      s += `<circle cx="${cx}" cy="${cy}" r="44" fill="#0f1828" stroke="${G}" stroke-width="1.6"/>`;
+      for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; s += `<ellipse cx="${f(cx + Math.cos(a) * 26)}" cy="${f(cy + Math.sin(a) * 26)}" rx="10" ry="5" transform="rotate(${f(a * 180 / Math.PI)} ${f(cx + Math.cos(a) * 26)} ${f(cy + Math.sin(a) * 26)})" fill="none" stroke="${P}" stroke-width=".8"/>`; }
+      s += `<circle cx="${cx}" cy="${cy}" r="10" fill="${G}" opacity=".6"/><line x1="${cx}" y1="${cy}" x2="${cx - 150}" y2="${cy + 120}" stroke="${P}" stroke-width="1.2" stroke-dasharray="6 5"/>`;
+      return s;
+    },
+    gopura(p) {
+      let s = `<line x1="20" y1="350" x2="780" y2="350" stroke="${G}" opacity=".5"/>`;
+      for (const [x, y, rx, ry] of [[70, 320, 60, 34], [140, 300, 52, 44], [96, 270, 38, 26], [190, 330, 46, 22], [690, 318, 70, 34], [620, 300, 48, 40], [700, 268, 40, 28], [760, 300, 34, 46]]) s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${p}h)" stroke="${G}"/>`;
+      const bx = 430, by = 350;
+      s += `<rect x="${bx}" y="${by - 90}" width="150" height="90" fill="#0f1828" stroke="${G}" stroke-width="1.2"/><path d="M${bx + 56} ${by} V${by - 50} a19 19 0 0 1 38 0 V${by}" fill="url(#${p}hx)" stroke="${P}"/>`;
+      for (let i = 0; i < 6; i++) { const w0 = 150 - i * 18, w1 = w0 - 18, y0 = by - 90 - i * 26, x0 = bx + (150 - w0) / 2; s += `<polygon points="${x0},${y0} ${x0 + w0},${y0} ${x0 + w0 - 9},${y0 - 26} ${x0 + 9},${y0 - 26}" fill="${i % 2 ? `url(#${p}h)` : '#0f1828'}" stroke="${G}"/>`; for (let k = 1; k < 4; k++) s += `<rect x="${f(x0 + k * w0 / 4 - 4)}" y="${y0 - 19}" width="8" height="12" fill="none" stroke="${P}" stroke-width=".7"/>`; }
+      const ty = by - 90 - 6 * 26;
+      s += `<path d="M${bx + 38} ${ty} q37 -34 74 0 z" fill="url(#${p}hx)" stroke="${G}"/>`;
+      for (let k = 0; k < 5; k++) s += `<line x1="${bx + 46 + k * 14.5}" y1="${ty - (k === 2 ? 30 : 18)}" x2="${bx + 46 + k * 14.5}" y2="${ty - (k === 2 ? 44 : 30)}" stroke="${G}" stroke-width="2"/>`;
+      for (let i = 0; i < 4; i++) s += `<rect x="${70 + i * 14}" y="${372 + i * 14}" width="${300 - i * 28}" height="14" fill="${i % 2 ? '#0f1828' : `url(#${p}hx)`}" stroke="${G}"/>`;
+      for (let i = 0; i < 4; i++) s += `<line x1="${206}" y1="${372 + i * 14}" x2="${234}" y2="${372 + i * 14}" stroke="${P}" stroke-width="1.2"/>`;
+      s += `<rect x="420" y="430" width="360" height="40" fill="url(#${p}w)"/>`;
+      return s;
+    },
+    yantra(p) {
+      let s = sun(660, 92, 26, 14) + `<line x1="20" y1="430" x2="780" y2="430" stroke="${G}" opacity=".5"/>`;
+      s += `<path d="M110 300 A290 120 0 0 0 690 300" fill="none" stroke="${G}" stroke-width="16" opacity=".22"/><path d="M110 300 A290 120 0 0 0 690 300" fill="none" stroke="${G}" stroke-width="1.2"/><path d="M128 302 A272 108 0 0 0 672 302" fill="none" stroke="${G}" stroke-width="1"/>`;
+      for (let i = 0; i <= 24; i++) { const a = Math.PI - i / 24 * Math.PI; const x1 = 400 + Math.cos(a) * 290, y1 = 300 + Math.sin(a) * 120, x2 = 400 + Math.cos(a) * (i % 4 ? 280 : 270), y2 = 300 + Math.sin(a) * (i % 4 ? 114 : 106); s += `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${P}" stroke-width="${i % 4 ? .7 : 1.4}"/>`; }
+      s += `<polygon points="110,300 128,302 140,430 96,430" fill="url(#${p}hx)" stroke="${G}"/><polygon points="690,300 672,302 660,430 704,430" fill="url(#${p}hx)" stroke="${G}"/>`;
+      s += `<polygon points="362,430 438,430 410,92 390,92" fill="#0f1828" stroke="${G}" stroke-width="1.4"/>`;
+      for (let y = 100; y < 430; y += 9) { const k = (y - 92) / 338, w = 10 + k * 28; s += `<line x1="${f(400 - w)}" y1="${y}" x2="${f(400 + w)}" y2="${y}" stroke="${G}" stroke-width=".6" opacity=".7"/>`; }
+      s += `<polygon points="388,92 412,92 400,60" fill="none" stroke="${P}"/>`;
+      s += `<path d="M372 400 a28 28 0 0 1 56 0 v30 h-56z" fill="#05080f" stroke="${P}" stroke-width=".8"/>`;
+      s += `<path d="M362 300 L214 386" stroke="#05080f" stroke-width="7" opacity=".9"/><line x1="660" y1="92" x2="214" y2="386" stroke="${G}" stroke-dasharray="4 6" opacity=".6"/>`;
+      s += `<text x="150" y="470" class="pl">quadrant scale, east</text><text x="520" y="470" class="pl">gnomon points to the celestial pole</text>`;
+      return s;
+    },
+    decimal(p) {
+      const cx = 400, cy = 250;
+      let s = `<circle cx="${cx}" cy="${cy}" r="214" fill="url(#${p}h)" opacity=".4"/><circle cx="${cx}" cy="${cy}" r="200" fill="#0f1828" stroke="${G}" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="186" fill="none" stroke="${G}" stroke-width=".8"/>`;
+      for (let i = 0; i < 100; i++) { const a = i / 100 * Math.PI * 2 - Math.PI / 2, r2 = i % 10 ? 178 : 164; s += `<line x1="${f(cx + Math.cos(a) * 186)}" y1="${f(cy + Math.sin(a) * 186)}" x2="${f(cx + Math.cos(a) * r2)}" y2="${f(cy + Math.sin(a) * r2)}" stroke="${P}" stroke-width="${i % 10 ? .7 : 2}"/>`; }
+      for (let i = 1; i <= 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2; s += `<text x="${f(cx + Math.cos(a) * 140)}" y="${f(cy + Math.sin(a) * 140 + 12)}" text-anchor="middle" class="pn">${i}</text>`; }
+      s += `<circle cx="${cx}" cy="${cy}" r="92" fill="none" stroke="${B}" stroke-width="1"/>`;
+      for (let i = 1; i <= 24; i++) { const a = i / 24 * Math.PI * 2 - Math.PI / 2; s += `<text x="${f(cx + Math.cos(a) * 78)}" y="${f(cy + Math.sin(a) * 78 + 4)}" text-anchor="middle" class="pt">${i}</text>`; }
+      s += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + 118}" stroke="${G}" stroke-width="5" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 160}" stroke="${P}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="8" fill="${G}"/>`;
+      s += `<text x="${cx}" y="${cy + 150}" text-anchor="middle" class="pl gd">noon is 5</text><text x="660" y="440" class="pl">outer: decimal hours</text><text x="660" y="460" class="pl">inner: the 24 old hours</text>`;
+      return s;
+    },
+    globe(p) {
+      const cx = 400, cy = 250, R = 196, lat0 = 34 * Math.PI / 180, lon0 = -38 * Math.PI / 180;
+      const proj = (la, lo) => { la *= Math.PI / 180; lo *= Math.PI / 180; const c = Math.sin(lat0) * Math.sin(la) + Math.cos(lat0) * Math.cos(la) * Math.cos(lo - lon0); return { x: cx + R * Math.cos(la) * Math.sin(lo - lon0), y: cy - R * (Math.cos(lat0) * Math.sin(la) - Math.sin(lat0) * Math.cos(la) * Math.cos(lo - lon0)), v: c > 0 }; };
+      const line = (pts) => { let d = '', pen = false; for (const q of pts) { if (q.v) { d += (pen ? 'L' : 'M') + f(q.x) + ' ' + f(q.y); pen = true; } else pen = false; } return d; };
+      let s = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#0f1828" stroke="${G}" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${R + 12}" fill="none" stroke="${G}" stroke-width=".6" opacity=".5"/>`;
+      for (let la = -75; la <= 75; la += 15) { const pts = []; for (let lo = -180; lo <= 180; lo += 4) pts.push(proj(la, lo)); s += `<path d="${line(pts)}" fill="none" stroke="${P}" stroke-width=".6" opacity=".45"/>`; }
+      for (let lo = -180; lo < 180; lo += 15) { const pts = []; for (let la = -90; la <= 90; la += 3) pts.push(proj(la, lo)); s += `<path d="${line(pts)}" fill="none" stroke="${lo === 0 ? G : P}" stroke-width="${lo === 0 ? 3 : .6}" opacity="${lo === 0 ? 1 : .45}"/>`; }
+      { const pts = []; for (let la = -90; la <= 90; la += 3) pts.push(proj(la, -77.04)); s += `<path d="${line(pts)}" fill="none" stroke="${S}" stroke-width="1.4" stroke-dasharray="5 4"/>`; }
+      const g = proj(51.48, 0), w = proj(38.9, -77.04);
+      s += `<circle cx="${f(g.x)}" cy="${f(g.y)}" r="6" fill="${G}"/><text x="${f(g.x + 12)}" y="${f(g.y - 6)}" class="pl gd">Greenwich, 0°</text>`;
+      s += `<circle cx="${f(w.x)}" cy="${f(w.y)}" r="5" fill="${S}"/><text x="${f(w.x - 12)}" y="${f(w.y + 22)}" text-anchor="end" class="pl">Washington</text>`;
+      s += `<text x="40" y="460" class="pl">dashed: Washington’s meridian, 5 h 8 min behind Greenwich</text>`;
+      return s;
+    },
+    clocks(p) {
+      const face = (cx, h, m, label) => {
+        let s = `<circle cx="${cx}" cy="230" r="150" fill="#0f1828" stroke="${G}" stroke-width="2"/><circle cx="${cx}" cy="230" r="138" fill="none" stroke="${G}" stroke-width=".7"/>`;
+        for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2 - Math.PI / 2, r2 = i % 5 ? 130 : 118; s += `<line x1="${f(cx + Math.cos(a) * 138)}" y1="${f(230 + Math.sin(a) * 138)}" x2="${f(cx + Math.cos(a) * r2)}" y2="${f(230 + Math.sin(a) * r2)}" stroke="${P}" stroke-width="${i % 5 ? .7 : 2}"/>`; }
+        for (let i = 1; i <= 12; i++) { const a = i / 12 * Math.PI * 2 - Math.PI / 2; s += `<text x="${f(cx + Math.cos(a) * 96)}" y="${f(230 + Math.sin(a) * 96 + 10)}" text-anchor="middle" class="pn">${i}</text>`; }
+        const ah = ((h % 12) + m / 60) / 12 * Math.PI * 2 - Math.PI / 2, am = m / 60 * Math.PI * 2 - Math.PI / 2;
+        s += `<line x1="${cx}" y1="230" x2="${f(cx + Math.cos(ah) * 64)}" y2="${f(230 + Math.sin(ah) * 64)}" stroke="${G}" stroke-width="6" stroke-linecap="round"/><line x1="${cx}" y1="230" x2="${f(cx + Math.cos(am) * 110)}" y2="${f(230 + Math.sin(am) * 110)}" stroke="${P}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${cx}" cy="230" r="7" fill="${G}"/>`;
+        return s + `<text x="${cx}" y="420" text-anchor="middle" class="pl gd">${label}</text>`;
+      };
+      return face(225, 11, 21, 'Bombay Time, UTC+4:51') + face(575, 12, 0, 'Standard Time, UTC+5:30') + `<path d="M380 230 h40" stroke="${G}" stroke-width="1.2" stroke-dasharray="3 3"/><text x="400" y="216" text-anchor="middle" class="pl">39 min</text>`;
+    }
+  };
+  function render(key, label) { const p = 'pl' + key + (uid++); return frame(draw[key](p), label, p); }
+  return { render };
+})();
+
+{
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ev = k => k === 'ref' ? `<span class="ev ev-ref" title="A modern reference point, for scale only"><i></i>Modern reference</span>` : `<span class="ev ev-${k}" title="${esc(EV[k].desc)}"><i></i>${EV[k].label}</span>`;
+const pad = n => String(n).padStart(2, '0');
+const fmtY = y => { const n = Math.abs(y), t = n >= 10000 ? n.toLocaleString('en-US') : String(n); return y < 0 ? `${t} BCE` : `${t} CE`; };
+const astro = y => y < 0 ? y + 1 : y, hist = a => a <= 0 ? a - 1 : a;
+const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WD = KE.N.varaEn;
+const wrap24 = h => ((h % 24) + 24) % 24;
+const hm = h => { h = wrap24(h); let H = Math.floor(h), M = Math.round((h - H) * 60); if (M === 60) { H = (H + 1) % 24; M = 0; } return `${pad(H)}:${pad(M)}`; };
+const hms = h => { h = wrap24(h); const H = Math.floor(h), m = (h - H) * 60, M = Math.floor(m), s = Math.floor((m - M) * 60); return `${pad(H)}:${pad(M)}:${pad(s)}`; };
+const nowJD = () => Date.now() / 86400000 + 2440587.5;
+const utH = jd => (((jd + 0.5) % 1) + 1) % 1 * 24;
+const lat = v => `${Math.abs(v).toFixed(2)}° ${v >= 0 ? 'N' : 'S'}`, lon = v => `${Math.abs(v).toFixed(2)}° ${v >= 0 ? 'E' : 'W'}`;
+const num = n => Math.round(n).toLocaleString('en-US');
+const polar = (cx, cy, r, deg) => { const a = (deg - 90) * Math.PI / 180; return [+(cx + r * Math.cos(a)).toFixed(2), +(cy + r * Math.sin(a)).toFixed(2)]; };
+function sector(cx, cy, r1, r2, a0, a1) {
+  if (a1 - a0 >= 359.99) return `M${cx} ${cy - r2}A${r2} ${r2} 0 1 1 ${cx} ${cy + r2}A${r2} ${r2} 0 1 1 ${cx} ${cy - r2}ZM${cx} ${cy - r1}A${r1} ${r1} 0 1 0 ${cx} ${cy + r1}A${r1} ${r1} 0 1 0 ${cx} ${cy - r1}Z`;
+  const L = a1 - a0 > 180 ? 1 : 0, [x0, y0] = polar(cx, cy, r2, a0), [x1, y1] = polar(cx, cy, r2, a1), [x2, y2] = polar(cx, cy, r1, a1), [x3, y3] = polar(cx, cy, r1, a0);
+  return `M${x0} ${y0}A${r2} ${r2} 0 ${L} 1 ${x1} ${y1}L${x2} ${y2}A${r1} ${r1} 0 ${L} 0 ${x3} ${y3}Z`;
+}
+function phasePath(cx, cy, r, elong) { // lit part of the Moon, waxing lit on the right
+  const e = KE.norm(elong), rx = Math.abs(Math.cos(e * Math.PI / 180)) * r, wax = e < 180, cres = Math.cos(e * Math.PI / 180) > 0;
+  if (wax) return `M${cx} ${cy - r}A${r} ${r} 0 0 1 ${cx} ${cy + r}A${rx} ${r} 0 0 ${cres ? 0 : 1} ${cx} ${cy - r}Z`;
+  return `M${cx} ${cy - r}A${r} ${r} 0 0 0 ${cx} ${cy + r}A${rx} ${r} 0 0 ${cres ? 1 : 0} ${cx} ${cy - r}Z`;
+}
+const store = { get() { try { return JSON.parse(localStorage.getItem('kaal1')) || {}; } catch (e) { return {}; } }, set(v) { try { localStorage.setItem('kaal1', JSON.stringify(v)); } catch (e) { } } };
+const saved = store.get();
+const S = { year: Number.isFinite(saved.year) ? saved.year : 1520, month: saved.month || 0, day: saved.day || 0, place: saved.place && (saved.place === 'any' || DEST.some(d => d.id === saved.place)) ? saved.place : 'hampi', arrival: null, zone: 'All' };
+const save = () => store.set({ year: S.year, month: S.month, day: S.day, place: S.place });
+const byId = Object.fromEntries(DEST.map(d => [d.id, d]));
+const ORDER = [...DEST].sort((a, b) => a.year - b.year);
+const UJ = { lat: 23.18, lon: 75.78, tz: 5.5 };
+const TNAME = i => `${i < 15 ? 'Shukla' : 'Krishna'} ${KE.tithiName(i)}`;
+const karName = k => k === 0 ? 'Kimstughna' : k >= 57 ? ['Shakuni', 'Chatushpada', 'Naga'][k - 57] : KE.N.karMov[(k - 1) % 7];
+const civil = (jd, tz) => KE.jdToGreg(jd + tz / 24);
+function resolve(place, year) {
+  const d = place !== 'any' ? byId[place] : ORDER.reduce((b, x) => Math.abs(astro(x.year) - astro(year)) < Math.abs(astro(b.year) - astro(year)) ? x : b, ORDER[0]);
+  return { d, delta: Math.abs(astro(year) - astro(d.year)) };
+}
+
+/* ---------- background sky ---------- */
+function sky() {
+  const c = $('#sky'), dpr = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+  c.width = w * dpr; c.height = h * dpr; const x = c.getContext('2d'); x.scale(dpr, dpr);
+  let seed = 7; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < Math.round(w * h / 5200); i++) { x.fillStyle = `rgba(236,226,203,${.08 + r() * .28})`; x.beginPath(); x.arc(r() * w, r() * h, .3 + r() * .8, 0, 7); x.fill(); }
+  x.strokeStyle = 'rgba(201,166,94,.06)'; for (let i = 1; i < 7; i++) { x.beginPath(); x.arc(w * .08, h * 1.02, i * 140, 0, 7); x.stroke(); }
+}
+sky();
+new ResizeObserver(() => document.documentElement.style.setProperty('--barh', ($('#bar').offsetHeight || 64) + 'px')).observe($('#bar'));
+addEventListener('resize', () => { clearTimeout(sky.t); sky.t = setTimeout(sky, 200); });
+
+/* ---------- evidence key ---------- */
+$('#legendList').innerHTML = Object.keys(EV).map(k => `<li>${ev(k)}<span>${esc(EV[k].desc)}</span></li>`).join('') + `<li>${ev('ref')}<span>A modern figure shown only for scale beside a traditional one.</span></li>`;
+const openLegend = () => { const d = $('#legend'); try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } };
+$('#legendBtn').addEventListener('click', openLegend); $$('[data-legend]').forEach(b => b.addEventListener('click', openLegend));
+$('#legendX').addEventListener('click', () => { const d = $('#legend'); try { d.close(); } catch (e) { d.removeAttribute('open'); } });
+
+/* ---------- welcome orb ---------- */
+function buildOrb() {
+  const b = KE.bodies(nowJD()); let s = `<svg viewBox="0 0 600 600"><g class="spin">`;
+  for (let i = 0; i < 180; i++) { const [x1, y1] = polar(300, 300, 292, i * 2), [x2, y2] = polar(300, 300, i % 15 ? 284 : 272, i * 2); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--gold)" stroke-width="${i % 15 ? .7 : 1.6}" opacity=".7"/>`; }
+  s += `</g><circle cx="300" cy="300" r="262" fill="none" stroke="var(--line2)"/><g class="spin r">`;
+  for (let i = 0; i < 27; i++) { const [x1, y1] = polar(300, 300, 262, i * 360 / 27), [x2, y2] = polar(300, 300, 236, i * 360 / 27); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--bronze)"/>`; const [cx, cy] = polar(300, 300, 249, (i + .5) * 360 / 27); s += `<circle cx="${cx}" cy="${cy}" r="1.8" fill="var(--parch)" opacity=".6"/>`; }
+  s += `<circle cx="300" cy="300" r="236" fill="none" stroke="var(--line2)"/></g>`;
+  let d = ''; for (let t = 0; t <= 1; t += .004) { const a = t * 5 * 360, r = 18 + t * 190, [x, y] = polar(300, 300, r, a); d += (t ? 'L' : 'M') + x + ' ' + y; }
+  s += `<path d="${d}" fill="none" stroke="var(--gold)" stroke-width="1.1" opacity=".55"/><circle cx="300" cy="300" r="208" fill="none" stroke="var(--line)"/>`;
+  const [sx, sy] = polar(300, 300, 249, b.sunSid), [mx, my] = polar(300, 300, 249, b.moonSid);
+  s += `<circle cx="${sx}" cy="${sy}" r="9" fill="var(--gold)"/><circle cx="${mx}" cy="${my}" r="7" fill="var(--parch)"/>`;
+  s += `<circle cx="300" cy="300" r="40" fill="#05080f" stroke="var(--gold)"/><path d="${phasePath(300, 300, 34, b.elong)}" fill="var(--parch)" opacity=".9"/></svg>`;
+  $('#orb').innerHTML = s;
+}
+
+/* ---------- machine: dial ---------- */
+function buildDial() {
+  const C = 300; let s = `<svg viewBox="0 0 600 600" role="img" aria-label="Live dial: Sun and Moon among the nakshatras, ghatikas since sunrise at Ujjain, and your local time">
+<defs><radialGradient id="face" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#1a2741"/><stop offset="1" stop-color="#0a101c"/></radialGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset=".7" stop-color="rgba(201,166,94,0)"/><stop offset="1" stop-color="rgba(201,166,94,.16)"/></radialGradient></defs>
+<circle cx="${C}" cy="${C}" r="299" fill="url(#glow)"/><circle cx="${C}" cy="${C}" r="294" fill="#0b1322" stroke="var(--gold)" stroke-width="1.6"/><circle cx="${C}" cy="${C}" r="258" fill="none" stroke="var(--gold)" stroke-width=".8"/>`;
+  for (let i = 0; i < 27; i++) { const a = i * 360 / 27, [x1, y1] = polar(C, C, 258, a), [x2, y2] = polar(C, C, 294, a); s += `<path d="${sector(C, C, 258, 294, a, a + 360 / 27)}" fill="${i % 2 ? '#0e182b' : '#111d33'}"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--bronze)" stroke-width=".8"/>`; }
+  for (let i = 0; i < 12; i++) { const [x1, y1] = polar(C, C, 250, i * 30), [x2, y2] = polar(C, C, 264, i * 30); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--gold)" stroke-width="1.6"/>`; }
+  s += `<g id="dzod"></g><g class="spin f">`;
+  for (let i = 0; i < 120; i++) { const [x1, y1] = polar(C, C, 252, i * 3), [x2, y2] = polar(C, C, i % 10 ? 249 : 245, i * 3); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--parch)" stroke-width=".7" opacity=".5"/>`; }
+  s += `</g><g class="gring"><path id="dday" fill="rgba(201,166,94,.2)"/><path id="dnight" fill="rgba(5,8,15,.6)"/>`;
+  for (let i = 0; i < 60; i++) { const [x1, y1] = polar(C, C, 240, i * 6), [x2, y2] = polar(C, C, i % 5 ? 233 : 226, i * 6); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--parch2)" stroke-width="${i % 5 ? .7 : 1.4}"/>`; }
+  for (let i = 10; i <= 60; i += 10) { const [x, y] = polar(C, C, 214, i * 6); s += `<text x="${x}" y="${y + 4}" text-anchor="middle" fill="var(--parch2)" style="font:12px var(--mono)">${i === 60 ? '0' : i}</text>`; }
+  s += `<circle cx="${C}" cy="${C}" r="240" fill="none" stroke="var(--line2)"/><circle cx="${C}" cy="${C}" r="204" fill="none" stroke="var(--line2)"/>
+<g id="dgh"><polygon points="${C - 6},${C - 246} ${C + 6},${C - 246} ${C},${C - 220}" fill="var(--bronze)" stroke="var(--gold)"/></g></g>
+<circle cx="${C}" cy="${C}" r="196" fill="url(#face)" stroke="var(--gold)" stroke-width="1.2"/>`;
+  for (let i = 0; i < 60; i++) { const [x1, y1] = polar(C, C, 190, i * 6), [x2, y2] = polar(C, C, i % 5 ? 184 : 174, i * 6); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--parch)" stroke-width="${i % 5 ? .8 : 2.2}"/>`; }
+  for (let i = 1; i <= 12; i++) { const [x, y] = polar(C, C, 152, i * 30); s += `<text x="${x}" y="${y + 9}" text-anchor="middle" fill="var(--parch)" style="font:600 26px var(--disp)">${i}</text>`; }
+  s += `<circle cx="${C}" cy="${C + 82}" r="36" fill="#05080f" stroke="var(--gold)"/><path id="dphase" fill="var(--parch)"/><text id="dphaseT" x="${C}" y="${C + 136}" text-anchor="middle" fill="var(--parch2)" style="font:12px var(--mono)"></text>
+<g class="hands"><line id="hh" x1="${C}" y1="${C + 14}" x2="${C}" y2="${C - 98}" stroke="var(--gold)" stroke-width="7" stroke-linecap="round"/><line id="mh" x1="${C}" y1="${C + 18}" x2="${C}" y2="${C - 150}" stroke="var(--parch)" stroke-width="3.4" stroke-linecap="round"/><line id="sh" x1="${C}" y1="${C + 26}" x2="${C}" y2="${C - 170}" stroke="var(--bronze)" stroke-width="1.4"/><circle cx="${C}" cy="${C}" r="7" fill="var(--gold)"/></g></svg>`;
+  $('#dial').innerHTML = s;
+}
+const ref = { at: 0 };
+function refCompute() { // Ujjain sunrise frame + panchang, every minute
+  const now = nowJD(), g = civil(now, UJ.tz);
+  let sr = KE.sunEvent(g.y, g.m, g.d, UJ.lat, UJ.lon, true);
+  let base = KE.jdGreg(g.y, g.m, g.d);
+  if (now < sr) { base -= 1; const p = KE.jdToGreg(base); sr = KE.sunEvent(p.y, p.m, p.d, UJ.lat, UJ.lon, true); }
+  const pg = KE.jdToGreg(base), ng = KE.jdToGreg(base + 1);
+  const ss = KE.sunEvent(pg.y, pg.m, pg.d, UJ.lat, UJ.lon, false), nsr = KE.sunEvent(ng.y, ng.m, ng.d, UJ.lat, UJ.lon, true);
+  Object.assign(ref, { at: now, sr, ss, nsr, p: KE.panchang(now), rep: KE.dayReport(pg.y, pg.m, pg.d, UJ.lat, UJ.lon, UJ.tz) });
+}
+function tickDial() {
+  const now = nowJD(); if (now - ref.at > 1 / 1440 || !ref.p) refCompute();
+  const d = new Date(), h = d.getHours(), m = d.getMinutes(), sc = d.getSeconds() + d.getMilliseconds() / 1000;
+  const set = (id, deg) => { const e = $('#' + id); if (e) e.setAttribute('transform', `rotate(${deg.toFixed(2)} 300 300)`); };
+  set('hh', (h % 12 + m / 60) * 30); set('mh', (m + sc / 60) * 6); set('sh', Math.floor(sc) * 6);
+  const len = ref.nsr - ref.sr, fr = (now - ref.sr) / len, df = (ref.ss - ref.sr) / len;
+  if ($('#dday')) { $('#dday').setAttribute('d', sector(300, 300, 204, 240, 0, df * 360)); $('#dnight').setAttribute('d', sector(300, 300, 204, 240, df * 360, 360)); set('dgh', fr * 360); }
+  const b = ref.p.b, [sx, sy] = polar(300, 300, 276, b.sunSid), [mx, my] = polar(300, 300, 276, b.moonSid);
+  const [lx, ly] = polar(300, 300, 312, b.moonSid);
+  $('#dzod').innerHTML = `<circle cx="${sx}" cy="${sy}" r="10" fill="var(--gold)" stroke="#05080f" stroke-width="2"/><circle cx="${mx}" cy="${my}" r="8" fill="var(--parch)" stroke="#05080f" stroke-width="2"/><text x="${lx}" y="${ly + 4}" text-anchor="middle" fill="var(--parch)" style="font:13px var(--sans)">${esc(ref.p.nakName)}</text>`;
+  $('#dphase').setAttribute('d', phasePath(300, 382, 30, b.elong)); $('#dphaseT').textContent = `Moon ${Math.round(ref.p.illum * 100)}% lit`;
+  let tzn = ''; try { tzn = Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().replace(/_/g, ' '); } catch (e) { }
+  // readouts
+  const ist = utH(now) + 5.5, gh = (now - ref.sr) * 1440 / 24, isDay = now < ref.ss;
+  const muh = isDay ? Math.floor((now - ref.sr) / ((ref.ss - ref.sr) / 15)) + 1 : Math.floor((now - ref.ss) / ((ref.nsr - ref.ss) / 15)) + 1;
+  const kaliElapsed = ref.rep.kali, kalpa = 1972944000 + kaliElapsed;
+  $('#nowread').innerHTML = [
+    ['Your clock', `${pad(h)}:${pad(m)}:${pad(Math.floor(sc))}`, tzn],
+    ['Ujjain, IST', hms(ist), ''],
+    ['Ghaṭikā since sunrise', `${Math.floor(gh) + 1} · pala ${Math.floor((gh % 1) * 60)}`, `Sunrise ${hm(utH(ref.sr) + 5.5)} IST · a ghaṭikā is 24 minutes`],
+    ['Muhūrta', `${Math.min(15, muh)} of 15, ${isDay ? 'day' : 'night'}`, ''],
+    ['Tithi', TNAME(ref.p.tithi), `Ends ${hm(utH(ref.p.tithiEnd) + 5.5)} IST`],
+    ['Moon’s nakṣatra', ref.p.nakName, `Ends ${hm(utH(ref.p.nakEnd) + 5.5)} IST`],
+    ['Kali Yuga year', num(kaliElapsed), `Day ${num(ref.rep.ahar)} since the Kali epoch`],
+    ['Years elapsed this kalpa', num(kalpa), 'By one traditional reckoning']
+  ].map(([k, v, sub]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</div>`).join('');
+}
+
+/* ---------- machine: controls ---------- */
+function miniGlobe(svg, lat0, lon0, marks) {
+  const c = 66, R = 58, la0 = lat0 * Math.PI / 180, lo0 = lon0 * Math.PI / 180;
+  const pr = (la, lo) => { la *= Math.PI / 180; lo *= Math.PI / 180; const v = Math.sin(la0) * Math.sin(la) + Math.cos(la0) * Math.cos(la) * Math.cos(lo - lo0); return [c + R * Math.cos(la) * Math.sin(lo - lo0), c - R * (Math.cos(la0) * Math.sin(la) - Math.sin(la0) * Math.cos(la) * Math.cos(lo - lo0)), v > 0]; };
+  const path = pts => { let d = '', pen = false; for (const [x, y, v] of pts) { if (v) { d += (pen ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); pen = true; } else pen = false; } return d; };
+  let s = `<circle cx="${c}" cy="${c}" r="${R}" fill="#0e1729" stroke="var(--gold)"/>`;
+  for (let la = -60; la <= 60; la += 30) { const p = []; for (let lo = -180; lo <= 180; lo += 6) p.push(pr(la, lo)); s += `<path d="${path(p)}" fill="none" stroke="var(--parch2)" stroke-width=".5" opacity=".5"/>`; }
+  for (let lo = -180; lo < 180; lo += 30) { const p = []; for (let la = -90; la <= 90; la += 6) p.push(pr(la, lo)); s += `<path d="${path(p)}" fill="none" stroke="var(--parch2)" stroke-width=".5" opacity=".5"/>`; }
+  for (const [la, lo, hl] of marks) { const [x, y, v] = pr(la, lo); if (v) s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${hl ? 5 : 2.6}" fill="${hl ? 'var(--gold-hi)' : 'var(--bronze)'}" ${hl ? 'stroke="#05080f" stroke-width="1.5"' : ''}/>`; }
+  svg.innerHTML = s;
+}
+const PL = ['any', ...ORDER.map(d => d.id)];
+function initMachine() {
+  for (let i = 0; i < 4; i++) $('#d' + i).innerHTML = [...'0123456789'].map(n => `<em>${n}</em>`).join('');
+  $('#mon').innerHTML = `<option value="0">Any month</option>` + MON.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+  $('#pSel').innerHTML = PL.map(id => `<option value="${id}">${id === 'any' ? 'Anywhere: nearest moment in time' : `${byId[id].name}, ${byId[id].when.split(' · ')[0]}`}</option>`).join('');
+  const setY = a => { a = Math.max(-2999, Math.min(2026, a)); S.year = hist(a); save(); renderWhen(); };
+  $$('.steps button').forEach(b => b.addEventListener('click', () => setY(astro(S.year) + +b.dataset.step)));
+  $('#eraB').addEventListener('click', () => { if (S.year > 0) { S.year = -Math.min(3000, S.year); save(); renderWhen(); } });
+  $('#eraC').addEventListener('click', () => { if (S.year < 0) { S.year = Math.min(2026, -S.year); save(); renderWhen(); } });
+  $('#lever').addEventListener('input', e => { const v = +e.target.value; S.year = v === 0 ? 1 : v; save(); renderWhen(true); });
+  $('#mon').addEventListener('change', e => { S.month = +e.target.value; if (!S.month) S.day = 0; save(); renderWhen(); });
+  $('#day').addEventListener('change', e => { S.day = +e.target.value; save(); renderWhen(); });
+  const step = k => { const i = (PL.indexOf(S.place) + k + PL.length) % PL.length; S.place = PL[i]; save(); renderWhere(); };
+  $('#pPrev').addEventListener('click', () => step(-1)); $('#pNext').addEventListener('click', () => step(1));
+  $('#pSel').addEventListener('change', e => { S.place = e.target.value; save(); renderWhere(); });
+  $('#initiate').addEventListener('click', () => { const r = resolve(S.place, S.year); travel(r.d, { dest: r.d.id, year: S.year, month: S.month, day: S.day, place: S.place, delta: r.delta }); });
+  buildDial();
+}
+function renderWhen(fromLever) {
+  const a = String(Math.abs(S.year)).padStart(4, '0');
+  for (let i = 0; i < 4; i++) $('#d' + i).style.transform = `translateY(-${+a[i] * 62}px)`;
+  $('.odo').setAttribute('aria-label', `Year ${fmtY(S.year)}`);
+  $('#eraB').setAttribute('aria-pressed', S.year < 0); $('#eraC').setAttribute('aria-pressed', S.year > 0);
+  if (!fromLever) $('#lever').value = S.year;
+  $('#mon').value = S.month;
+  const dim = S.month ? new Date(2024, S.month, 0).getDate() : 31;
+  $('#day').innerHTML = `<option value="0">Any day</option>` + Array.from({ length: dim }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+  if (S.day > dim) S.day = 0; $('#day').value = S.day; $('#day').disabled = !S.month;
+  renderLock();
+}
+function renderWhere() {
+  const d = byId[S.place];
+  $('#pName').textContent = d ? d.name : 'Anywhere'; $('#pCoord').textContent = d ? `${lat(d.lat)} · ${lon(d.lon)}` : 'nearest documented moment';
+  $('#pSel').value = S.place;
+  miniGlobe($('#mglobe'), d ? d.lat : 25, d ? d.lon : 40, DEST.map(x => [x.lat, x.lon, d && x.id === d.id]));
+  renderLock();
+}
+function renderLock() {
+  const { d, delta } = resolve(S.place, S.year);
+  const day = S.month ? ` on ${S.day ? S.day + ' ' : ''}${MON[S.month - 1]}` : '';
+  $('#lock').innerHTML = `Destination lock: <b>${esc(d.name)}, ${esc(d.when.split(' · ')[0])}</b>. ` + (delta === 0 ? `Your dial is exactly on a documented moment${day ? '; the sky will be computed for your day' : ''}.` : `Your dial is ${num(delta)} year${delta === 1 ? '' : 's'} away. KAAL travels only to documented moments, so it will take you to the nearest${S.place === 'any' ? ' anywhere' : ' there'}.`);
+}
+
+/* ---------- warp ---------- */
+let warping = false, curDest = null;
+function travel(d, arrival) {
+  if (warping) return; warping = true; S.arrival = arrival || null;
+  const W = $('#warp'), c = $('#wc'), x = c.getContext('2d'), dial = $('#dial');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const from = astro(curDest && location.hash.startsWith('#d-') ? curDest.year : 2026), to = astro(d.year);
+  dial.classList.add('rewind');
+  $('#wdest').textContent = d.name; $('#wsub').textContent = `${d.when} · ${lat(d.lat)} ${lon(d.lon)}`; $('#wdest').classList.remove('on');
+  W.classList.add('on'); requestAnimationFrame(() => W.classList.add('vis'));
+  const dpr = Math.min(2, devicePixelRatio || 1); c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+  const P = Array.from({ length: 300 }, () => ({ a: Math.random() * 6.283, r: Math.random() * 60 + 4, v: Math.random() * .8 + .2, h: Math.random() }));
+  const T = reduce ? 700 : 2900, t0 = performance.now();
+  const frame = now => {
+    const t = Math.min(1, (now - t0) / T), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    $('#wyear').textContent = fmtY(hist(Math.round(from + (to - from) * e)));
+    if (!reduce) {
+      const w = c.width, h = c.height, cx = w / 2, cy = h / 2, sp = Math.sin(Math.PI * t), base = Math.min(w, h), max = Math.hypot(cx, cy);
+      x.fillStyle = `rgba(3,6,12,${.22 + .5 * (1 - sp)})`; x.fillRect(0, 0, w, h);
+      for (const p of P) {
+        const r0 = p.r; p.r += (1.5 + p.v * 70 * sp * sp) * dpr; if (p.r > max) p.r = Math.random() * 40;
+        x.strokeStyle = p.h > .72 ? 'rgba(143,178,210,.8)' : 'rgba(230,203,139,.78)'; x.lineWidth = dpr * (.5 + p.v);
+        x.beginPath(); x.moveTo(cx + Math.cos(p.a) * r0, cy + Math.sin(p.a) * r0); x.lineTo(cx + Math.cos(p.a) * p.r, cy + Math.sin(p.a) * p.r); x.stroke();
+      }
+      x.save(); x.translate(cx, cy);
+      for (let i = 0; i < 5; i++) { const rr = ((t * 1.6 + i / 5) % 1) * base * .75; x.strokeStyle = `rgba(201,166,94,${.4 * (1 - rr / (base * .75))})`; x.lineWidth = dpr; x.beginPath(); x.arc(0, 0, rr, 0, 6.283); x.stroke(); }
+      x.rotate(-e * Math.PI * 8);
+      for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283, r1 = base * .4, r2 = r1 + (i % 5 ? 7 : 18) * dpr; x.strokeStyle = 'rgba(236,226,203,.55)'; x.lineWidth = dpr * (i % 5 ? .8 : 1.6); x.beginPath(); x.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); x.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); x.stroke(); }
+      x.restore();
+    }
+    if (t > .7) $('#wdest').classList.add('on');
+    if (t < 1) requestAnimationFrame(frame); else finish();
+  };
+  const finish = () => {
+    if (location.hash === '#d-' + d.id) route(); else location.hash = 'd-' + d.id;
+    setTimeout(() => { W.classList.remove('vis'); setTimeout(() => { W.classList.remove('on'); x.clearRect(0, 0, c.width, c.height); dial.classList.remove('rewind'); warping = false; }, 380); }, reduce ? 150 : 450);
+  };
+  requestAnimationFrame(frame);
+}
+
+/* ---------- destination ---------- */
+function skyFor(d, ay, m, dd) {
+  const cal = ay < 1582 || (ay === 1582 && m < 10) ? 'J' : 'G';
+  const dim = new Date(2023, m, 0).getDate(); if (dd > dim) dd = dim;
+  const jd0 = cal === 'J' ? KE.jdJul(ay, m, dd) : KE.jdGreg(ay, m, dd);
+  const sr = KE.sunEventJ(jd0, d.lat, d.lon, true), ss = KE.sunEventJ(jd0, d.lat, d.lon, false);
+  if (!sr || !ss) return `<p>The Sun does not rise and set on this date here.</p>`;
+  const lmt = jd => utH(jd) + d.lon / 15, p = KE.panchang(sr), wd = KE.weekday(jd0 + .5), len = (ss - sr) * 24;
+  const phase = p.illum < .03 ? 'new' : p.illum > .97 ? 'full' : `${p.b.elong < 180 ? 'waxing' : 'waning'} ${p.illum < .5 ? 'crescent' : 'gibbous'}`;
+  return `<dl class="kv">
+<dt>Date</dt><dd>${WD[wd]}, ${dd} ${MON[m - 1]} ${fmtY(hist(ay))}</dd>
+<dt>Calendar used</dt><dd>${cal === 'J' ? 'Julian (proleptic)' : 'Gregorian'}</dd>
+<dt>Sunrise · sunset, local solar time</dt><dd>${hm(lmt(sr))} · ${hm(lmt(ss))}</dd>
+<dt>Daylight</dt><dd>${hm(len)} · ${(len * 2.5).toFixed(1)} ghaṭikās</dd>
+<dt>One seasonal hour (a twelfth of daylight)</dt><dd>${Math.round(len * 5)} min</dd>
+<dt>Moon</dt><dd>${phase}, ${Math.round(p.illum * 100)}% lit</dd>
+<dt>Tithi at sunrise</dt><dd>${TNAME(p.tithi)}</dd>
+<dt>Moon’s nakṣatra at sunrise</dt><dd>${p.nakName}</dd></dl>
+${ay < -500 ? `<p class="lbl" style="margin:8px 0 0">For dates this early, uncertainty in Earth’s rotation amounts to many hours; treat the Moon’s position as illustrative.</p>` : ''}`;
+}
+function livePanel(d) {
+  if (d.live === 'pompeii') {
+    const rows = [[8, 24], [10, 24]].map(([m, dd]) => { const j0 = KE.jdJul(79, m, dd), sr = KE.sunEventJ(j0, d.lat, d.lon, true), ss = KE.sunEventJ(j0, d.lat, d.lon, false), L = jd => utH(jd) + d.lon / 15, h = (L(ss) - L(sr)) / 12; return `<dt>${dd} ${MON[m - 1]}: the seventh hour</dt><dd>${hm(L(sr) + 6 * h)}–${hm(L(sr) + 7 * h)}</dd>`; }).join('');
+    return `<div class="live"><h3>The seventh hour, either way ${ev('comp')}</h3><dl class="kv">${rows}</dl><p class="lbl" style="margin:8px 0 0">Local solar time, from sunrise and sunset computed for Pompeii in 79 CE. In October a Roman hour was about 50 minutes; in August, about 68.</p></div>`;
+  }
+  if (d.live === 'solstice') {
+    let t = KE.jdJul(-239, 6, 25); for (let i = 0; i < 10; i++) { let x = 90 - KE.bodies(t).sun; x = ((x + 540) % 360) - 180; t += x / .9856; }
+    const j = KE.jdToJul(t), dec = KE.sunDec(t), za = Math.abs(d.lat - dec), zs = Math.abs(24.09 - dec);
+    return `<div class="live"><h3>The solstice of 240 BCE ${ev('comp')}</h3><dl class="kv"><dt>June solstice</dt><dd>${j.d} ${MON[j.m - 1]}, proleptic Julian</dd><dt>Noon Sun from the zenith, Alexandria</dt><dd>${za.toFixed(1)}°</dd><dt>Noon Sun from the zenith, Syene</dt><dd>${zs.toFixed(1)}°</dd></dl><p class="lbl" style="margin:8px 0 0">Earth’s axis was tilted slightly more then. By KAAL’s model the true angle was a little over 7.2°, and the Sun was not quite overhead at Syene.</p></div>`;
+  }
+  const lv = { jaipur: 'The shadow and the clock, now', decimal: 'Paris in decimal time, now', meridian: 'Three clocks, now', bombay: 'If Bombay still kept its time' }[d.live];
+  return lv ? `<div class="live"><h3>${lv} ${ev('comp')}</h3><div id="liveOut"></div></div>` : '';
+}
+function liveTick(d) {
+  const o = $('#liveOut'); if (!o) return; const now = nowJD(), ut = utH(now);
+  if (d.live === 'jaipur') { const e = KE.eot(now), L = ut + d.lon / 15 + e / 60, ist = ut + 5.5, diff = (L - ist) * 60; o.innerHTML = `<div class="clocks2"><div><span class="lbl">Samrāṭ Yantra, local solar time</span><div class="big-clock">${hms(L)}</div></div><div><span class="lbl">Indian Standard Time</span><div class="big-clock">${hms(ist)}</div></div></div><p class="lbl" style="margin:0">Today the shadow runs ${Math.abs(Math.floor(diff))} min ${pad(Math.floor(Math.abs(diff) % 1 * 60))} s ${diff < 0 ? 'behind' : 'ahead of'} the clock: Jaipur lies west of IST’s meridian, and the equation of time adds ${e.toFixed(1)} min.</p>`; }
+  if (d.live === 'decimal') { const pmt = wrap24(ut + 2.3508 / 15), dec = pmt / 24 * 10, H = Math.floor(dec), M = Math.floor((dec - H) * 100), Sx = Math.floor(((dec - H) * 100 - M) * 100); o.innerHTML = `<div class="clocks2"><div><span class="lbl">Decimal time</span><div class="big-clock">${H}:${pad(M)}:${pad(Sx)}</div></div><div><span class="lbl">Paris mean solar time</span><div class="big-clock">${hms(pmt)}</div></div></div><p class="lbl" style="margin:0">One decimal hour is 2 h 24 min; one decimal minute is 86.4 seconds.</p>`; }
+  if (d.live === 'meridian') { let et = '—'; try { et = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date()); } catch (e) { } o.innerHTML = `<dl class="kv"><dt>Greenwich mean time</dt><dd>${hms(ut)}</dd><dt>Washington local mean time, as in 1884</dt><dd>${hms(ut - 77.04 / 15)}</dd><dt>Washington clocks today</dt><dd>${et}</dd></dl>`; }
+  if (d.live === 'bombay') o.innerHTML = `<div class="clocks2"><div><span class="lbl">Bombay Time, UTC+4:51</span><div class="big-clock">${hms(ut + 4.85)}</div></div><div><span class="lbl">Indian Standard Time</span><div class="big-clock">${hms(ut + 5.5)}</div></div></div><p class="lbl" style="margin:0">Calcutta Time would read ${hms(ut + 5 + 53 / 60 + 20 / 3600)}.</p>`;
+}
+function renderDest(d) {
+  curDest = d; const arr = S.arrival && S.arrival.dest === d.id ? S.arrival : null;
+  const i = ORDER.indexOf(d), prev = ORDER[(i - 1 + ORDER.length) % ORDER.length], next = ORDER[(i + 1) % ORDER.length];
+  let near = d.events[0]; for (const e of d.events) if (Math.abs(e[0] - d.year) < Math.abs(near[0] - d.year)) near = e;
+  let sy = astro(d.year), sm = 6, sd = 21, sl = 'An example day: midsummer. Choose any day of the year.';
+  if (d.date) { sy = d.date.y; sm = d.date.m; sd = d.date.d; sl = 'The documented date. Choose another day to compare.'; }
+  else if (arr && arr.month) { sm = arr.month; sd = arr.day || 15; sl = 'The day you dialled, in this year.'; }
+  const arrive = arr ? `<div class="arrive"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--bronze)" stroke-width="1.6"/><path d="M10 5v6l3 2" stroke="var(--gold-hi)" stroke-width="1.6" fill="none"/></svg><span>${arr.surprise ? 'The machine chose this moment for you.' : arr.delta ? `You dialled ${fmtY(arr.year)}${arr.place === 'any' ? '' : ' here'}. KAAL holds no documented moment for that year, so it brought you to the nearest one, ${num(arr.delta)} year${arr.delta === 1 ? '' : 's'} away.` : 'Arrived exactly on a documented moment.'}</span></div>` : '';
+  $('#destwrap').innerHTML = `
+<div class="crumbs"><button class="btn sm" type="button" id="dBack">← Back</button><a class="btn sm ghost" href="#machine">Time machine</a><a class="btn sm ghost" href="#history">All destinations</a><span class="sp"></span><button class="btn sm" type="button" data-go="${prev.id}">← ${esc(prev.name)}</button><button class="btn sm" type="button" data-go="${next.id}">${esc(next.name)} →</button></div>
+<div class="hero"><figure class="plate" style="margin:0">${PLATES.render(d.plate, `Plate ${d.plateNo}. ${d.caption}`)}<figcaption><span><span class="pno">Plate ${d.plateNo}</span> · ${esc(d.caption)}</span>${ev('rec')}</figcaption></figure>
+<div class="tb"><p class="kicker">Destination · ${esc(d.zone)}</p><h1>${esc(d.name)}</h1><div class="when">${esc(d.when)}</div><p class="where">${esc(d.place)} · <span class="coords">${lat(d.lat)} ${lon(d.lon)}</span></p><p class="mot">${esc(d.motif)}</p><p>${esc(d.overview[0])}</p>${ev(d.overview[1])}${arrive}</div></div>
+<div class="dgrid"><div>
+<section class="sec"><h2>Time and date</h2>
+<div class="item"><b>The date</b> ${ev(d.dateNote[1])}<p>${esc(d.dateNote[0])}</p></div>
+<div class="item"><b>How the hour was told</b> ${ev(d.told[1])}<p>${esc(d.told[0])}</p></div>
+${livePanel(d)}
+<div class="live"><h3>The sky that day ${ev('comp')}</h3><p class="lbl" style="margin:0 0 10px">${esc(sl)}</p>
+<div class="skyform"><div class="field"><label for="skM">Month</label><select id="skM">${MON.map((x, k) => `<option value="${k + 1}"${k + 1 === sm ? ' selected' : ''}>${x}</option>`).join('')}</select></div><div class="field"><label for="skD">Day</label><select id="skD">${Array.from({ length: 31 }, (_, k) => `<option${k + 1 === sd ? ' selected' : ''}>${k + 1}</option>`).join('')}</select></div></div>
+<div id="skyOut"></div><p class="lbl" style="margin:8px 0 0">Calculated, never observed: KAAL’s orbital model, not a record.</p></div>
+</section>
+<section class="sec"><h2>Weather</h2><div class="item">${ev(d.weather[1])}<p>${esc(d.weather[0])}</p></div></section>
+<section class="sec"><h2>Everyday life</h2>${d.life.map(([h, t, k]) => `<details class="card"><summary><b>${esc(h)}</b></summary><div class="in"><p style="margin:0 0 8px">${esc(t)}</p>${ev(k)}</div></details>`).join('')}</section>
+</div><div>
+<section class="sec"><h2>Major events <small>in sequence, not to scale</small></h2><ol class="tl">${d.events.map(e => `<li class="${e === near ? 'here' : ''}"><b>${esc(e[1])}</b>${esc(e[2])} ${ev(e[3])}${e === near ? ' <span class="lbl">· you are here</span>' : ''}</li>`).join('')}</ol></section>
+<section class="sec"><h2>Cultural context</h2>${d.culture.map(([h, t, k]) => `<details class="card" open><summary><b>${esc(h)}</b></summary><div class="in"><p style="margin:0 0 8px">${esc(t)}</p>${ev(k)}</div></details>`).join('')}</section>
+<section class="sec"><h2>Did you know?</h2><div class="dyk">${d.dyk.map(([t, k], n) => `<button type="button" aria-expanded="false"><span class="q">Reveal a lesser-known fact ${d.dyk.length > 1 ? n + 1 : ''}</span><span class="a">${esc(t)}<br>${ev(k)}</span></button>`).join('')}</div></section>
+<section class="sec"><h2>Sources</h2><ul class="src">${d.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul><p class="lbl">A prototype’s research notes, not a bibliography. Follow the links for the evidence.</p></section>
+</div></div>`;
+  const upd = () => { $('#skyOut').innerHTML = skyFor(d, sy, +$('#skM').value, +$('#skD').value); };
+  $('#skM').addEventListener('change', upd); $('#skD').addEventListener('change', upd); upd();
+  $('#dBack').addEventListener('click', () => { if (navDepth > 1) history.back(); else location.hash = 'history'; });
+  $$('[data-go]', $('#destwrap')).forEach(b => b.addEventListener('click', () => travel(byId[b.dataset.go])));
+  $$('.dyk button', $('#destwrap')).forEach(b => b.addEventListener('click', () => b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') !== 'true')));
+  document.title = `${d.name}, ${d.when.split(' · ')[0]} · KAAL`;
+  liveTick(d); const iv = setInterval(() => liveTick(d), 1000);
+  return () => clearInterval(iv);
+}
+
+/* ---------- cosmic ---------- */
+let FW = 'puranic', SEL = 'kali';
+const FWS = [['puranic', 'Purāṇic (4 : 3 : 2 : 1)'], ['arya', 'Āryabhaṭa (equal quarters)'], ['jain', 'Jain kālacakra'], ['yuk', 'Sri Yukteswar (1894)']];
+function cosDetail(k) {
+  const kaliEl = 5127 + Math.max(0, new Date().getFullYear() - 2026);
+  const Y = { ...YUGA }, mk = (h, dev, big, t, e, extra = '') => `<p class="kicker" style="margin:0">Selected</p><h2>${h}</h2>${dev ? `<div class="dev" lang="sa">${dev}</div>` : ''}${big ? `<div class="big">${big}</div>` : ''}<p style="margin-top:10px">${t}</p>${extra}${ev(e)}`;
+  if (FW === 'jain') { const i = +k.slice(1), half = i < 6 ? 'Avasarpiṇī, the descending half' : 'Utsarpiṇī, the ascending half', a = JAIN[i < 6 ? i : 11 - i]; return mk(a[0], '', a[1], `${half}. ${a[2]}${i === 4 ? ` About ${num(2550 + new Date().getFullYear() - 2026)} of its 21,000 years have passed, counting from Mahāvīra’s nirvāṇa in 527 BCE.` : ''}`, 'trad', `<p class="lbl">The ascending half runs the six periods in reverse. The wheel is drawn with equal spokes; the first periods are vastly longer.</p>`); }
+  if (FW === 'yuk') { const i = +k.slice(1), y = YUK[i]; return mk(y[0], '', `${fmtY(y[1])} – ${fmtY(y[2])}`, `${num(y[2] - y[1])} years in Sri Yukteswar’s 24,000-year cycle, which he linked to the precession of the equinoxes. He placed the cycle’s lowest point at 499 CE and dated the start of the present ascending Dvāpara to 1699.`, 'trad', `<p class="lbl">A modern reinterpretation from The Holy Science (1894), not part of the classical astronomical texts.</p>`); }
+  if (Y[k]) { const y = Y[k]; let yrs = y.yrs; if (FW === 'arya') yrs = 1080000; return mk(y.name, y.dev, `${num(yrs)} years`, FW === 'arya' ? `In Āryabhaṭa’s Āryabhaṭīya (499 CE) the four ages are equal quarters of the great age, 1,080,000 years each. Later astronomers, including Brahmagupta, criticised him for departing from the Purāṇic proportions.` : `${y.t} In divine years: ${num(y.div)}, counting its dawn and dusk.${k === 'kali' ? ` By this count about ${num(kaliEl)} of its 432,000 years have passed; we are still in its dawn (sandhyā) of 36,000.` : ''}`, FW === 'arya' ? 'doc' : y.ev); }
+  if (k === 'maha') return mk('Mahāyuga', 'महायुग', '4,320,000 years', 'One great age: the four yugas together, 12,000 divine years of 360 human years each. Each yuga opens with a dawn and closes with a dusk, each a tenth of its length.', 'trad');
+  if (k.startsWith('mv')) { const n = +k.slice(2); return mk(n < 7 ? `Manvantara ${n + 1}: ${MANUS[n]}` : `Manvantara ${n + 1}`, 'मन्वन्तर', '71 mahāyugas', n === 6 ? 'The present age of a Manu, Vaivasvata’s. By the traditional count we are in its 28th great age.' : n < 6 ? 'An elapsed reign of a Manu, the progenitor of humanity for that period. Between Manus falls a twilight equal to a Satya Yuga, sometimes described as a flood.' : 'A reign still to come. Texts agree there will be seven more Manus but differ in their names.', 'trad'); }
+  if (k === 'night') return mk('Night of Brahmā', '', '4.32 billion years', 'At the end of each day the worlds are dissolved (pralaya) and rest for a night as long as the day, before creation begins again at dawn.', 'trad');
+  if (k === 'kalpa') return mk('Kalpa: a day of Brahmā', 'कल्प', '4,320,000,000 years', '1,000 great ages: fourteen Manus of 71 mahāyugas each, plus fifteen twilights. Tradition names the present kalpa Śveta-Varāha, and counts it as the first day of Brahmā’s 51st year.', 'trad');
+  if (k.startsWith('my')) { const n = +k.slice(2); return mk(`Mahāyuga ${n + 1} of 71`, '', '4,320,000 years', n === 27 ? 'The present great age of this Manu, by the traditional count.' : n < 27 ? 'A great age already elapsed in Vaivasvata’s reign.' : 'A great age still to come in this reign.', 'trad'); }
+  if (k.startsWith('pa')) return mk(k === 'pa0' ? 'The first half of Brahmā’s life' : 'The second half of Brahmā’s life', 'परार्ध', '50 Brahmā years', k === 'pa0' ? 'Each half of Brahmā’s hundred-year life is a parārdha. The first has elapsed.' : 'The second began with the present kalpa. When it ends, the great dissolution follows and a new Brahmā arises.', 'trad');
+  return '';
+}
+function drawWheel() {
+  const C = 320; let s = `<svg viewBox="0 0 640 640" role="img" aria-label="Interactive cycle of cosmic time"><defs><pattern id="hz" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--parch)" stroke-width="1.2" opacity=".5"/></pattern></defs><circle cx="${C}" cy="${C}" r="314" fill="#0b1322" stroke="var(--gold)" stroke-width="1.2"/>`;
+  const seg = (k, r1, r2, a0, a1, fill, label) => `<path class="seg-p${SEL === k ? ' sel' : ''}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(label)}" d="${sector(C, C, r1, r2, a0, a1)}" fill="${fill}" stroke="#0b1322" stroke-width="1"/>`;
+  const lab = (r, a, t, sz = 13, fill = 'var(--parch)') => { const [x, y] = polar(C, C, r, a); return `<text x="${x}" y="${y + sz / 3}" text-anchor="middle" fill="${fill}" style="font:500 ${sz}px var(--sans);pointer-events:none">${t}</text>`; };
+  const pts = [];
+  if (FW === 'jain') {
+    for (let i = 0; i < 12; i++) { const a0 = i * 30 - 90, half = i < 6, j = half ? i : 11 - i; s += seg('j' + i, 70, 300, a0, a0 + 30, half ? `rgba(201,166,94,${.85 - j * .12})` : `rgba(143,178,210,${.25 + j * .1})`, JAIN[j][0]); s += lab(236, a0 + 15, half ? j + 1 : 6 - (i - 6), 18, '#05080f'); }
+    s += `<path d="M${C - 300} ${C} H${C + 300}" stroke="var(--parch)" stroke-dasharray="3 5"/>`;
+    const [x1, y1] = polar(C, C, 182, 4 * 30 - 90 + 15 * (2550 / 21000) * 2); pts.push([x1, y1]);
+  } else if (FW === 'yuk') {
+    let a = 0; YUK.forEach((y, i) => { const span = (y[2] - y[1]) / 24000 * 360, fill = ['#c9a65e', '#a8743f', '#6f5a3a', '#3b3326'][i < 4 ? i : 7 - i]; s += seg('y' + i, 90, 300, a, a + span, fill, y[0]); s += lab(250, a + span / 2, y[0].split(' ')[0], 14, i % 4 === 3 || i === 4 ? 'var(--parch)' : '#05080f'); a += span; });
+    const fr = (new Date().getFullYear() + 11501) / 24000; const [x, y] = polar(C, C, 195, fr * 360); pts.push([x, y]);
+  } else {
+    // ring A: life of Brahma
+    s += seg('pa0', 286, 306, 0, 180, 'rgba(168,116,63,.75)', 'First half of Brahmā’s life') + seg('pa1', 286, 306, 180, 360, 'rgba(201,166,94,.35)', 'Second half of Brahmā’s life');
+    // ring B: day and night of Brahma
+    let a = 0; const st = 180 / 1000;
+    for (let i = 0; i < 15; i++) { s += `<path d="${sector(C, C, 240, 278, a, a + .4 * st)}" fill="var(--bronze)"/>`; a += .4 * st; if (i < 14) { s += seg('mv' + i, 240, 278, a, a + 71 * st, i === 6 ? 'rgba(230,203,139,.9)' : i < 6 ? 'rgba(201,166,94,.55)' : 'rgba(201,166,94,.22)', `Manvantara ${i + 1}`); a += 71 * st; } }
+    s += seg('night', 240, 278, 180, 360, '#05080f', 'Night of Brahmā');
+    s += `<path class="seg-p${SEL === 'kalpa' ? ' sel' : ''}" data-k="kalpa" tabindex="0" role="button" aria-label="The kalpa as a whole" d="${sector(C, C, 280, 284, 0, 180)}" fill="var(--gold)"/>`;
+    // ring C: 71 mahayugas of this manvantara
+    for (let i = 0; i < 71; i++) s += seg('my' + i, 196, 232, i * 360 / 71, (i + 1) * 360 / 71, i === 27 ? 'rgba(230,203,139,.95)' : i < 27 ? 'rgba(201,166,94,.45)' : 'rgba(143,178,210,.16)', `Mahāyuga ${i + 1}`);
+    // ring D: the four yugas
+    const parts = FW === 'arya' ? [['satya', .25], ['treta', .25], ['dvapara', .25], ['kali', .25]] : [['satya', .4], ['treta', .3], ['dvapara', .2], ['kali', .1]];
+    const cols = { satya: '#e6cb8b', treta: '#c9a65e', dvapara: '#a8743f', kali: '#6f4f2e' };
+    a = 0; for (const [k, f] of parts) { const sp = f * 360; s += seg(k, 86, 188, a, a + sp, cols[k], YUGA[k].name); if (FW !== 'arya') s += `<path d="${sector(C, C, 86, 188, a, a + sp / 12)}" fill="url(#hz)" pointer-events="none"/><path d="${sector(C, C, 86, 188, a + sp * 11 / 12, a + sp)}" fill="url(#hz)" pointer-events="none"/>`; s += lab(150, a + sp / 2, YUGA[k].name.split(' ')[0], 15, k === 'kali' ? 'var(--parch)' : '#05080f'); a += sp; }
+    s += `<path class="seg-p${SEL === 'maha' ? ' sel' : ''}" data-k="maha" tabindex="0" role="button" aria-label="The mahāyuga as a whole" d="${sector(C, C, 190, 193, 0, 360)}" fill="var(--parch2)"/>`;
+    const kf = (FW === 'arya' ? .75 : .9) + (FW === 'arya' ? .25 * 5127 / 1080000 : .1 * 5127 / 432000);
+    const mf = (27 + kf) / 71, df = (6 * 71 + 7 * .4 + 27 + kf) / 1000 * .5, lf = .5 + df / 36000;
+    pts.push(polar(C, C, 296, lf * 360), polar(C, C, 259, df * 360), polar(C, C, 214, mf * 360), polar(C, C, 137, kf * 360));
+  }
+  for (const [x, y] of pts) s += `<circle cx="${x}" cy="${y}" r="6" fill="var(--gold-hi)" stroke="#05080f" stroke-width="2"/>`;
+  const core = FW === 'jain' ? ['Duṣamā', 'the fifth period'] : FW === 'yuk' ? ['Dvāpara', 'ascending, since 1699'] : ['Kali Yuga', `year ${num(5127)}`];
+  s += `<circle cx="${C}" cy="${C}" r="${FW === 'jain' ? 66 : 82}" fill="#0b1322" stroke="var(--gold)"/><text x="${C}" y="${C}" text-anchor="middle" fill="var(--parch)" style="font:600 24px var(--disp)">${core[0]}</text><text x="${C}" y="${C + 22}" text-anchor="middle" fill="var(--parch2)" style="font:13px var(--sans)">${core[1]}</text><text x="${C}" y="${C - 30}" text-anchor="middle" fill="var(--gold)" style="font:13px var(--sans)">you are here</text></svg>`;
+  $('#wheel').innerHTML = s;
+  $('#wcap').textContent = FW === 'jain' ? 'Top half: the descending avasarpiṇī, periods 1 to 6. Bottom half: the ascending utsarpiṇī, back from 6 to 1. Equal spokes, not to scale.' : FW === 'yuk' ? 'A 24,000-year circle drawn to scale: the descending ages run clockwise from 11,501 BCE at the top to the lowest point, 499 CE, at the bottom; the ascending ages climb back.' : 'Outer ring: the 100-year life of Brahmā. Second ring: one day of Brahmā in gold, fourteen Manus with bronze twilights between them, and the night of dissolution in black. Third ring: the 71 great ages of the present Manu. Inner ring: the four yugas' + (FW === 'arya' ? ', as Āryabhaṭa’s four equal quarters.' : ', with each age’s dawn and dusk hatched.') + ' Gold markers show “now” on every ring.';
+  $$('.seg-p', $('#wheel')).forEach(p => { const go = () => { SEL = p.dataset.k; drawWheel(); showDetail(); }; p.addEventListener('click', go); p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+}
+function showDetail() {
+  const ex = FW === 'jain' ? JAIN.map((j, i) => ['j' + i, j[0]]) : FW === 'yuk' ? YUK.map((y, i) => ['y' + i, y[0]]) : [['satya', 'Satya'], ['treta', 'Tretā'], ['dvapara', 'Dvāpara'], ['kali', 'Kali'], ['maha', 'Mahāyuga'], ['my27', 'This mahāyuga'], ['mv6', 'This Manu'], ['kalpa', 'Kalpa'], ['night', 'Night of Brahmā'], ['pa1', 'Life of Brahmā']];
+  $('#detail').innerHTML = cosDetail(SEL) + `<div class="explore" role="group" aria-label="Explore periods">${ex.map(([k, t]) => `<button class="chip" type="button" data-k="${k}" aria-pressed="${k === SEL}">${t}</button>`).join('')}</div>`;
+  $$('.explore .chip').forEach(b => b.addEventListener('click', () => { SEL = b.dataset.k; drawWheel(); showDetail(); }));
+  const th = FW === 'jain' ? [['Avasarpiṇī', 'the descending half'], ['Fifth ara', 'Duṣamā'], ['21,000 years', 'its length'], [`~${num(2550)}`, 'years elapsed'], ['Sixth ara', 'still to come']] : FW === 'yuk' ? [['24,000 years', 'one full cycle'], ['499 CE', 'the lowest point'], ['1699', 'ascending Dvāpara begins'], [`${num(new Date().getFullYear() - 1699)} years`, 'into Dvāpara'], ['4099 CE', 'Tretā, by his count']] : [['51st year', 'of Brahmā’s life'], ['Day 1', 'Śveta-Varāha kalpa'], ['7th Manu', 'Vaivasvata'], ['28th', 'mahāyuga of his reign'], ['Kali, year 5,127', 'still in its dawn']];
+  $('#thread').innerHTML = th.map(([b, t]) => `<div><b>${b}</b><span>${t}</span></div>`).join('');
+}
+function initCosmic() {
+  $('#fw').innerHTML = FWS.map(([k, t]) => `<button class="chip" type="button" data-fw="${k}" aria-pressed="${k === FW}">${t}</button>`).join('');
+  $$('#fw .chip').forEach(b => b.addEventListener('click', () => { FW = b.dataset.fw; SEL = FW === 'jain' ? 'j4' : FW === 'yuk' ? 'y5' : 'kali'; $$('#fw .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); drawWheel(); showDetail(); }));
+  const L = [...LADDER].sort((a, b) => a[2] - b[2]), mx = 22;
+  const human = s => { const y = s / 31557600; if (y >= 1e12) return `${(y / 1e12).toFixed(y < 1e13 ? 2 : 0)} trillion years`; if (y >= 1e9) return `${(y / 1e9).toFixed(2)} billion years`; if (y >= 1e6) return `${(y / 1e6).toFixed(2)} million years`; if (y >= 1) return `${num(y)} year${y >= 2 ? 's' : ''}`; const d = s / 86400; if (d >= 1) return `${num(d)} day${d >= 2 ? 's' : ''}`; if (s >= 60) return `${num(s / 60)} min`; return `${s} s`; };
+  $('#ladder').innerHTML = L.map(([n, t, s, k]) => `<div class="lrow${k === 'ref' ? ' ref' : ''}"><div><b>${n}</b><br><small>${t}</small></div><div class="bar2"><i style="width:${(Math.log10(s) / mx * 100).toFixed(1)}%"></i></div><div class="mono" style="font-size:14px;text-align:right">${human(s)}${k === 'ref' ? ' · ' + ev('ref') : ''}</div></div>`).join('');
+  drawWheel(); showDetail();
+}
+
+/* ---------- history ---------- */
+function initHistory() {
+  const zones = ['All', 'South Asia', 'Mediterranean', 'Europe', 'Americas'];
+  $('#zones').innerHTML = zones.map(z => `<button class="chip" type="button" data-z="${z}" aria-pressed="${z === S.zone}">${z}</button>`).join('');
+  $('#dlist').innerHTML = ORDER.map(d => `<div class="drow" data-id="${d.id}"><div class="th" aria-hidden="true">${PLATES.render(d.plate, d.name)}</div><div><h3>${esc(d.name)}</h3><div class="mot">${esc(d.motif)}</div><div class="meta"><span class="mono">${esc(d.when.split(' · ')[0])}</span><span>${esc(d.place)}</span></div></div><button class="btn gold" type="button" data-travel="${d.id}">Travel</button></div>`).join('');
+  const lx = y => { const bp = 2026 - astro(y) + 40, a = Math.log10(150), b = Math.log10(4800); return 96 - (Math.log10(bp) - a) / (b - a) * 92; };
+  const ticks = [-2500, -1000, 1, 1000, 1500, 1800, 1900];
+  let sv = `<svg aria-hidden="true"><line x1="2%" y1="50%" x2="98%" y2="50%" stroke="var(--line2)" stroke-width="2"/>${ticks.map(t => `<line x1="${lx(t)}%" y1="44%" x2="${lx(t)}%" y2="56%" stroke="var(--parch2)"/><text class="${[-1000, 1, 1500].includes(t) ? 'tk-m' : ''}" x="${lx(t)}%" y="76%" text-anchor="middle" fill="var(--mute)" style="font:12px var(--mono)">${t < 0 ? -t + ' BCE' : t === 1 ? '1 CE' : t}</text>`).join('')}<text id="rlab" x="50%" y="22%" text-anchor="middle" fill="var(--gold-hi)" style="font:600 20px var(--disp)"></text></svg>`;
+  sv += ORDER.map((d, i) => `<button class="pin" type="button" data-id="${d.id}" style="left:${lx(d.year)}%;top:${i % 2 ? 50 : 50}%" aria-label="${esc(d.name)}, ${esc(d.when.split(' · ')[0])}" title="${esc(d.name)}, ${esc(d.when.split(' · ')[0])}"><i></i></button>`).join('');
+  $('#river').innerHTML = sv;
+  const select = id => { const d = byId[id]; $$('.pin').forEach(p => p.classList.toggle('sel', p.dataset.id === id)); $$('.drow').forEach(r => r.classList.toggle('sel', r.dataset.id === id)); const t = $('#rlab'); t.textContent = `${d.name}, ${d.when.split(' · ')[0]}`; const x = Math.min(84, Math.max(16, lx(d.year))); t.setAttribute('x', x + '%'); };
+  $$('.pin').forEach(p => { p.addEventListener('click', () => { select(p.dataset.id); $(`.drow[data-id="${p.dataset.id}"]`).scrollIntoView({ behavior: 'smooth', block: 'center' }); }); p.addEventListener('mouseenter', () => select(p.dataset.id)); });
+  $$('.drow').forEach(r => r.addEventListener('mouseenter', () => select(r.dataset.id)));
+  $$('[data-travel]').forEach(b => b.addEventListener('click', () => travel(byId[b.dataset.travel])));
+  const filt = () => { $$('#zones .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.z === S.zone)); $$('.drow').forEach(r => r.hidden = S.zone !== 'All' && byId[r.dataset.id].zone !== S.zone); $$('.pin').forEach(p => p.classList.toggle('dim', S.zone !== 'All' && byId[p.dataset.id].zone !== S.zone)); };
+  $$('#zones .chip').forEach(c => c.addEventListener('click', () => { S.zone = c.dataset.z; filt(); })); filt();
+  $('#hmPlace').innerHTML = PL.map(id => `<option value="${id}">${id === 'any' ? 'Anywhere' : byId[id].name}</option>`).join('');
+  $('#hmPlace').value = S.place; $('#hmYear').value = S.year;
+  const hl = () => { let y = Math.round(+$('#hmYear').value || 1); if (y === 0) y = 1; y = Math.max(-3000, Math.min(2026, y)); const r = resolve($('#hmPlace').value, y); $('#hmLock').textContent = `Locks onto ${r.d.name}, ${r.d.when.split(' · ')[0]}${r.delta ? `, ${num(r.delta)} years from your year` : ', exactly'}.`; return { r, y }; };
+  $('#hmPlace').addEventListener('change', hl); $('#hmYear').addEventListener('input', hl); hl();
+  $('#hmGo').addEventListener('click', () => { const { r, y } = hl(); S.year = y; S.place = $('#hmPlace').value; save(); travel(r.d, { dest: r.d.id, year: y, month: 0, day: 0, place: S.place, delta: r.delta }); });
+  select(ORDER[Math.floor(ORDER.length / 2)].id);
+}
+
+/* ---------- culture ---------- */
+const CS = { date: null, place: 'ujjain', limb: 'tithi', off: 0, timer: null };
+const place = () => PLACES.find(p => p[0] === CS.place);
+function pratipada(nm, P) { // civil date (local) of Shukla Pratipada beginning at new moon nm
+  const [, , la, lo, tz] = P, g = civil(nm, tz), sr = KE.sunEvent(g.y, g.m, g.d, la, lo, true);
+  if (nm < sr) return g; const n = KE.jdToGreg(KE.jdGreg(g.y, g.m, g.d) + 1), sr2 = KE.sunEvent(n.y, n.m, n.d, la, lo, true);
+  return Math.floor(KE.bodies(sr2).elong / 12) === 0 ? n : g;
+}
+function nmWithRashi(y, r, mStart) { let t = KE.jdGreg(y, mStart, 1); for (let i = 0; i < 6; i++) { const nm = KE.newMoonNear(t, 1); if (Math.floor(KE.bodies(nm).sunSid / 30) === r) return nm; t = nm + 2; } return null; }
+function sankranti(y, deg, m) { let t = KE.jdGreg(y, m, 1); for (let i = 0; i < 10; i++) { let d = deg - KE.bodies(t).sunSid; d = ((d + 540) % 360) - 180; t += d / .9856; } return t; }
+const gdate = g => `${g.d} ${MON[g.m - 1]}`;
+function convRender() {
+  const [y, m, d] = CS.date.split('-').map(Number), P = place(), [, pname, la, lo, tz] = P;
+  const r = KE.dayReport(y, m, d, la, lo, tz), p = r.p, LM = KE.N.lunarMonth;
+  $('#cSun').textContent = `${pname}: sunrise ${hm(utH(r.sunrise) + tz)}, sunset ${hm(utH(r.sunset) + tz)} local time.`;
+  const vns = p.amanta >= 7 && m >= 10 ? y + 527 : y + 526;
+  const jl = KE.jdToJul(r.jdn), hj = r.hijri, mk = r.maya;
+  const rows = [
+    ['Gregorian', 'International civil calendar', `${WD[r.wd]}, ${d} ${MON[m - 1]} ${y}`, 'doc'],
+    ['Indian National Calendar', 'Śaka era, civil; official since 1957', `${r.saka.d} ${KE.N.saka[r.saka.m]} ${r.saka.y} Śaka`, 'comp'],
+    ['Lunisolar, amānta', 'Months end at new moon: west and south', `${p.adhika ? 'Adhika ' : ''}${LM[p.amanta]}, ${TNAME(p.tithi)} · Vikram Saṃvat ${r.vs}`, 'comp'],
+    ['Lunisolar, pūrṇimānta', 'Months end at full moon: north', `${p.adhika ? 'Adhika ' : ''}${LM[p.purnimanta]}, ${TNAME(p.tithi)}`, 'comp'],
+    ['Gujarati Vikram Saṃvat', 'Year counted from Kārtika', `Saṃvat ${r.vsK}`, 'comp'],
+    ['Panchang at sunrise', 'Nakṣatra · yoga · karaṇa · vāra', `${p.nakName} · ${p.yogaName} · ${p.karanaName} · ${KE.N.vara[r.wd]}`, 'comp'],
+    ['Sidereal solar month', 'Sun in ' + r.solar.rashi, `Tamil ${r.solar.tamil} · Malayalam ${r.solar.mal} ${r.kollam} · Bengali ${r.solar.ben} ${r.bangabda} · Nepal ${r.solar.nep} ${r.nepalBS}`, 'comp'],
+    ['Kali Yuga', 'Year and ahargaṇa, days since the Kali epoch', `Year ${num(r.kali)} · day ${num(r.ahar)}`, 'comp'],
+    ['Vīra Nirvāṇa Saṃvat', 'Jain era from Mahāvīra’s nirvāṇa', `${vns}`, 'comp'],
+    ['Hijri', 'Tabular; sighting can differ by a day or two', `${hj.d} ${KE.N.hijri[hj.m]} ${hj.y} AH`, 'comp'],
+    ['Julian (Old Style)', 'Still used for some Orthodox feasts', `${jl.d} ${MON[jl.m - 1]} ${jl.y}`, 'comp'],
+    ['Maya Long Count', 'With Tzolk’in and Haab’, GMT correlation', `${mk.lc} · ${mk.tz} · ${mk.hb}`, 'comp'],
+    ['Julian Day Number', 'Astronomers’ running count of days', num(r.jdn).replace(/,/g, ' '), 'comp']
+  ];
+  $('#cal').innerHTML = rows.map(([a, b, v, k]) => `<div><span><b>${a}</b><small>${b}</small></span><span class="v">${esc(v)}</span>${ev(k)}</div>`).join('');
+  CS.jd0 = r.sunrise; CS.rep = r; CS.off = 0; $('#scrub').value = 0; drawPW();
+  // adhika months
+  const out = []; let t = KE.jdGreg(y - 4, 1, 1);
+  while (out.length < 6) { const a = KE.newMoonNear(t + 1, 1), b = KE.newMoonNear(a + 2, 1); const r0 = Math.floor(KE.bodies(a).sunSid / 30); if (r0 === Math.floor(KE.bodies(b).sunSid / 30)) out.push([LM[(r0 + 1) % 12], civil(a, 5.5), civil(b, 5.5)]); t = a; if (t > KE.jdGreg(y + 12, 1, 1)) break; }
+  $('#adhika').innerHTML = out.map(([n, a, b]) => `<div><span><b>Adhika ${n}</b><small>${a.y}</small></span><span class="v">${gdate(a)} – ${gdate(b)} ${b.y}</span>${ev('comp')}</div>`).join('');
+  // new years
+  const U = PLACES[0], ny = [];
+  ny.push(['1 January', 'Gregorian new year', { y, m: 1, d: 1 }, 'doc']);
+  ny.push(['Chaitra 1, Śaka', 'Indian National Calendar', { y, m: 3, d: ((y % 4 === 0 && y % 100) || y % 400 === 0) ? 21 : 22 }, 'doc']);
+  const cn = nmWithRashi(y, 11, 2); if (cn) ny.push(['Chaitra Śukla Pratipadā', 'Gudi Padwa, Ugadi; Vikram Saṃvat begins in the north', pratipada(cn, U), 'comp']);
+  ny.push(['Meṣa saṅkrānti', 'Puthandu, Vishu, Vaisakhi, Bohag Bihu, Pana Sankranti, Pohela Boishakh in West Bengal, Baishakh 1 in Nepal', civil(sankranti(y, 0, 4), 5.5), 'comp']);
+  ny.push(['14 April', 'Pohela Boishakh in Bangladesh, fixed', { y, m: 4, d: 14 }, 'doc']);
+  ny.push(['Siṃha saṅkrānti', 'Chingam 1, Malayalam new year', civil(sankranti(y, 120, 8), 5.5), 'comp']);
+  const kn = nmWithRashi(y, 6, 9); if (kn) ny.push(['Kārtika Śukla Pratipadā', 'Gujarati new year and Jain Vīra Nirvāṇa Saṃvat, the day after Diwali', pratipada(kn, U), 'comp']);
+  for (let hy = y - 580; hy <= y - 577; hy++) { const g = KE.jdToGreg(KE.islamicToJD(hy, 1, 1) + .5); if (g.y === y) ny.push(['1 Muḥarram ' + hy, 'Islamic new year, tabular; sighting may differ', g, 'comp']); }
+  const doy = g => (KE.jdGreg(g.y, g.m, g.d) - KE.jdGreg(y, 1, 1)) / ((y % 4 === 0 && y % 100) || y % 400 === 0 ? 366 : 365);
+  ny.sort((a, b) => doy(a[2]) - doy(b[2]));
+  let sv = `<svg viewBox="0 0 440 440" role="img" aria-label="New years around ${y}"><circle cx="220" cy="220" r="170" fill="#0b1322" stroke="var(--gold)"/><circle cx="220" cy="220" r="130" fill="none" stroke="var(--line2)"/>`;
+  MON.forEach((mn, i) => { const a = i / 12 * 360, [x1, y1] = polar(220, 220, 130, a), [x2, y2] = polar(220, 220, 170, a), [tx, ty] = polar(220, 220, 150, a + 15); sv += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--line2)"/><text x="${tx}" y="${ty + 4}" text-anchor="middle" fill="var(--parch2)" style="font:12px var(--mono)">${mn.slice(0, 3)}</text>`; });
+  ny.forEach((n, i) => { const a = doy(n[2]) * 360, [x, yy] = polar(220, 220, 190 + (i % 2) * 22, a), [x1, y1] = polar(220, 220, 170, a); sv += `<line x1="${x1}" y1="${y1}" x2="${x}" y2="${yy}" stroke="var(--gold)"/><circle cx="${x}" cy="${yy}" r="11" fill="var(--gold)"/><text x="${x}" y="${yy + 4}" text-anchor="middle" fill="#05080f" style="font:600 12px var(--sans)">${i + 1}</text>`; });
+  sv += `<text x="220" y="214" text-anchor="middle" fill="var(--parch)" style="font:600 34px var(--disp)">${y}</text><text x="220" y="236" text-anchor="middle" fill="var(--parch2)" style="font:13px var(--sans)">${ny.length} new years</text></svg>`;
+  $('#nyring').innerHTML = sv;
+  $('#nylist').innerHTML = ny.map(([a, b, g, k], i) => `<div><span><b>${i + 1}. ${a}</b><small>${esc(b)}</small></span><span class="v">${gdate(g)}</span>${ev(k)}</div>`).join('');
+  // other civilisations, today's values
+  const today = KE.dayReport(...(() => { const g = civil(nowJD(), 0); return [g.y, g.m, g.d]; })(), 0, 0, 0);
+  $('#civs').innerHTML = [
+    ['Egypt', 'A 365-day civil year with no leap day, so its months drifted through the seasons; the Decree of Canopus (238 BCE) tried to fix it.', '', 'doc', 'alexandria'],
+    ['Maya Long Count', 'A count of days from a mythic zero date, in cycles of 20 and 18. Today, by the common GMT correlation:', `${today.maya.lc} · ${today.maya.tz} ${today.maya.hb}`, 'comp'],
+    ['Islamic Hijri', 'A purely lunar year of about 354 days, beginning with the Prophet’s emigration to Medina in 622. Today, tabular:', `${today.hijri.d} ${KE.N.hijri[today.hijri.m]} ${today.hijri.y} AH`, 'comp'],
+    ['Chinese lunisolar', 'Months follow the Moon, the year follows 24 solar terms; a month with no principal solar term becomes a leap month, a rule close to the adhika māsa.', '', 'doc'],
+    ['The Gregorian reform', 'Thursday 4 October 1582 was followed by Friday 15 October in Catholic countries. Britain and its colonies dropped eleven days in September 1752.', '', 'doc'],
+    ['Revolutionary France', 'Ten-day weeks, months of thirty days, and decimal hours, from 1793 until the hours were abandoned in 1795.', '', 'doc', 'paris']
+  ].map(([h, t, v, k, link]) => `<article><h3>${h}</h3><p style="margin:6px 0 0">${t}</p>${v ? `<div class="v">${esc(v)}</div>` : ''}${ev(k)}${link ? ` · <a href="#d-${link}">Travel there</a>` : ''}</article>`).join('');
+}
+function drawPW() {
+  const P = place(), tz = P[4], t = CS.jd0 + CS.off / 24, b = KE.bodies(t), C = 320, sel = CS.limb;
+  const ti = Math.floor(b.elong / 12), ni = Math.floor(b.moonSid / (40 / 3)), ysum = KE.norm(b.sunSid + b.moonSid), yi = Math.floor(ysum / (40 / 3)), ki = Math.floor(b.elong / 6);
+  const g = civil(t, tz), wd = KE.weekday(KE.jdGreg(g.y, g.m, g.d) + .5), narrow = $('#pwheel').clientWidth < 520;
+  let s = `<svg viewBox="0 0 640 640" role="img" aria-label="Panchang wheel"><circle cx="${C}" cy="${C}" r="316" fill="#0b1322" stroke="var(--gold)"/>`;
+  for (let i = 0; i < 27; i++) {
+    const a0 = i * 360 / 27, hi = (sel === 'nak' && i === ni) || (sel === 'yoga' && i === yi);
+    s += `<path d="${sector(C, C, 224, 314, a0, a0 + 360 / 27)}" fill="${hi ? 'rgba(201,166,94,.55)' : i % 2 ? '#0f192d' : '#121e35'}" stroke="var(--line2)" stroke-width=".8"/>`;
+    const am = a0 + 180 / 27, [x, y] = polar(C, C, narrow ? 270 : 306, am), rot = am <= 180 ? am - 90 : am + 90;
+    const name = (sel === 'yoga' ? KE.N.yoga[i] : KE.N.nak[i]).replace(/^Purva /, 'P. ').replace(/^Uttara /, 'U. ');
+    s += `<text x="${x}" y="${y}" transform="rotate(${rot.toFixed(1)} ${x} ${y})" text-anchor="${am <= 180 ? 'end' : 'start'}" dominant-baseline="middle" fill="${hi ? '#fff3d6' : 'var(--parch2)'}" style="font:${narrow ? 18 : 11.5}px var(--sans)">${narrow ? i + 1 : name}</text>`;
+  }
+  for (let i = 0; i < 12; i++) { const a0 = i * 30, [x, y] = polar(C, C, 207, a0 + 15); s += `<path d="${sector(C, C, 196, 220, a0, a0 + 30)}" fill="${i % 2 ? '#0d1628' : '#101a2f'}" stroke="var(--line2)" stroke-width=".8"/><text x="${x}" y="${y + 4}" text-anchor="middle" fill="var(--parch2)" style="font:${narrow ? 16 : 11}px var(--mono)">${narrow ? KE.N.rashi[i].slice(0, 3) : KE.N.rashi[i]}</text>`; }
+  // tithi or karana divisions measured from the Sun
+  if (sel === 'tithi' || sel === 'karana') {
+    const n = sel === 'tithi' ? 30 : 60, cur = sel === 'tithi' ? ti : ki;
+    for (let i = 0; i < n; i++) { const a0 = b.sunSid + i * 360 / n; s += `<path d="${sector(C, C, 150, 190, a0, a0 + 360 / n)}" fill="${i === cur ? 'rgba(230,203,139,.8)' : i < cur ? 'rgba(201,166,94,.25)' : 'rgba(143,178,210,.07)'}" stroke="#0b1322" stroke-width="1"/>`; }
+  } else s += `<circle cx="${C}" cy="${C}" r="190" fill="none" stroke="var(--line2)"/>`;
+  s += `<path d="${sector(C, C, 0, 146, b.sunSid, b.sunSid + b.elong)}" fill="rgba(201,166,94,${sel === 'tithi' ? .16 : .07})"/>`;
+  const [sx, sy] = polar(C, C, 170, b.sunSid), [mx, my] = polar(C, C, 170, b.moonSid);
+  s += `<line x1="${C}" y1="${C}" x2="${sx}" y2="${sy}" stroke="var(--gold)" stroke-width="1.2"/><line x1="${C}" y1="${C}" x2="${mx}" y2="${my}" stroke="var(--parch)" stroke-width="1.2"/>`;
+  if (sel === 'yoga') { const [yx, yy] = polar(C, C, 224, ysum), [yx2, yy2] = polar(C, C, 240, ysum); s += `<line x1="${C}" y1="${C}" x2="${yx}" y2="${yy}" stroke="var(--steel)" stroke-dasharray="4 4"/><circle cx="${yx2}" cy="${yy2}" r="10" fill="var(--steel)"/><text x="${yx2}" y="${yy2 + 4}" text-anchor="middle" fill="#05080f" style="font:600 12px var(--sans)">Σ</text>`; }
+  s += `<circle cx="${sx}" cy="${sy}" r="13" fill="var(--gold)" stroke="#05080f" stroke-width="2"/><circle cx="${mx}" cy="${my}" r="11" fill="#05080f" stroke="var(--parch)"/><path d="${phasePath(mx, my, 9, b.elong)}" fill="var(--parch)"/>`;
+  const big = sel === 'vara' ? [KE.N.vara[wd], `day of ${KE.N.varaLord[wd]}`] : sel === 'nak' ? [KE.N.nak[ni], `nakṣatra ${ni + 1} of 27`] : sel === 'yoga' ? [KE.N.yoga[yi], `yoga ${yi + 1} of 27`] : sel === 'karana' ? [karName(ki), `half-tithi ${ki + 1} of 60`] : [TNAME(ti), `tithi ${ti + 1} of 30`];
+  s += `<circle cx="${C}" cy="${C}" r="86" fill="#0b1322" stroke="var(--gold)"/><text x="${C}" y="${C + 2}" text-anchor="middle" fill="var(--parch)" style="font:600 ${big[0].length > 14 ? 19 : 24}px var(--disp)">${esc(big[0])}</text><text x="${C}" y="${C + 24}" text-anchor="middle" fill="var(--parch2)" style="font:12px var(--sans)">${big[1]}</text></svg>`;
+  $('#pwheel').innerHTML = s;
+  const vals = { tithi: TNAME(ti), vara: KE.N.vara[wd], nak: KE.N.nak[ni], yoga: KE.N.yoga[yi], karana: karName(ki) };
+  $$('.limb').forEach(x => { x.setAttribute('aria-pressed', x.dataset.l === sel); $('.lv', x).textContent = vals[x.dataset.l]; });
+  const h = utH(t) + tz, sg = CS.off;
+  $('#scrubOut').textContent = `${WD[wd].slice(0, 3)} ${g.d} ${MON[g.m - 1].slice(0, 3)}, ${hm(h)}${sg ? ` (${sg > 0 ? '+' : '−'}${Math.floor(Math.abs(sg) / 24)} d ${Math.abs(sg) % 24} h)` : ' · sunrise'}`;
+}
+function initCulture() {
+  $('#cPlace').innerHTML = PLACES.map(p => `<option value="${p[0]}">${p[1]}</option>`).join('');
+  $('#limbs').innerHTML = LIMBS.map(([k, n, en, t]) => `<button class="limb" type="button" data-l="${k}" aria-pressed="false"><b>${n}</b><span class="lv"></span><small>${en}</small><p>${t}</p></button>`).join('');
+  $$('.limb').forEach(x => x.addEventListener('click', () => { CS.limb = x.dataset.l; drawPW(); }));
+  const g = civil(nowJD(), 5.5); CS.date = `${g.y}-${pad(g.m)}-${pad(g.d)}`; $('#cDate').value = CS.date;
+  $('#cDate').addEventListener('change', e => { const v = e.target.value; if (/^\d{4}-\d\d-\d\d$/.test(v) && +v.slice(0, 4) >= 1900 && +v.slice(0, 4) <= 2100) { CS.date = v; convRender(); } });
+  $('#cPlace').addEventListener('change', e => { CS.place = e.target.value; convRender(); });
+  $('#scrub').addEventListener('input', e => { CS.off = +e.target.value; drawPW(); });
+  $('#play').addEventListener('click', () => { const b = $('#play'); if (CS.timer) { clearInterval(CS.timer); CS.timer = null; b.textContent = 'Play'; b.setAttribute('aria-pressed', 'false'); return; } b.textContent = 'Pause'; b.setAttribute('aria-pressed', 'true'); CS.timer = setInterval(() => { CS.off = CS.off >= 360 ? -360 : CS.off + 2; $('#scrub').value = CS.off; drawPW(); }, 60); });
+  $$('[data-jump]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById(a.dataset.jump).scrollIntoView({ behavior: 'smooth' }); }));
+  $('#trS').innerHTML = Array.from({ length: 12 }, () => '<i class="s"></i>').join('');
+  $('#trL').innerHTML = Array.from({ length: 12 }, () => '<i style="flex:.9702"></i>').join('') + '<i class="gap" title="About 11 days short of the solar year"></i>';
+  $('#regions').innerHTML = REGIONS.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  $('#sinkBtn').addEventListener('click', () => { const bw = $('#bowl'); bw.classList.remove('sink'); void bw.getBoundingClientRect(); bw.classList.add('sink'); });
+  let vj = `<circle cx="130" cy="75" r="62" fill="none" stroke="var(--line2)"/>`; for (let i = 0; i < 62; i++) { const [x, y] = polar(130, 75, 62, i / 62 * 360); vj += `<circle cx="${x}" cy="${y}" r="${i === 30 || i === 61 ? 4 : 2.4}" fill="${i === 30 || i === 61 ? 'var(--gold-hi)' : 'var(--parch2)'}"/>`; } for (let i = 0; i < 5; i++) { const [x1, y1] = polar(130, 75, 48, i * 72), [x2, y2] = polar(130, 75, 76, i * 72); vj += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--gold)"/>`; }
+  vj += `<text x="130" y="74" text-anchor="middle" fill="var(--parch)" style="font:600 22px var(--disp)">5 years</text><text x="130" y="94" text-anchor="middle" fill="var(--parch2)" style="font:11px var(--mono)">62 months</text>`;
+  $('#vj').innerHTML = vj;
+  new ResizeObserver(() => { if (CS.jd0) drawPW(); }).observe($('#pwheel'));
+  convRender();
+}
+
+/* ---------- surprise ---------- */
+let lastSurprise = null;
+function initSurprise() {
+  let s = `<svg viewBox="0 0 320 320"><g class="spin f">`; for (let i = 0; i < 72; i++) { const [x1, y1] = polar(160, 160, 156, i * 5), [x2, y2] = polar(160, 160, i % 6 ? 150 : 140, i * 5); s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--gold)" stroke-width="${i % 6 ? .8 : 1.8}"/>`; }
+  s += `</g><g class="spin r"><circle cx="160" cy="160" r="118" fill="none" stroke="var(--bronze)" stroke-dasharray="2 6"/><circle cx="160" cy="40" r="5" fill="var(--steel)"/></g><circle cx="160" cy="160" r="84" fill="none" stroke="var(--line2)"/><circle cx="160" cy="160" r="10" fill="var(--gold)"/></svg>`;
+  $('#sring').innerHTML = s;
+  $('#another').addEventListener('click', roll);
+  $('#follow').addEventListener('click', () => { if (lastSurprise) travel(lastSurprise, { dest: lastSurprise.id, year: lastSurprise.year, month: 0, day: 0, place: lastSurprise.id, delta: 0, surprise: true }); });
+}
+let scr = null;
+function roll() {
+  const pool = DEST.filter(d => d !== lastSurprise && d !== curDest), d = pool[Math.floor(Math.random() * pool.length)]; lastSurprise = d;
+  const f = d.dyk[Math.floor(Math.random() * d.dyk.length)];
+  const target = `${lat(d.lat)}  ${lon(d.lon)}  ·  ${d.zone}`, t0 = performance.now();
+  $('#clue').textContent = '…'; clearInterval(scr);
+  scr = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / 1200); $('#sig').textContent = [...target].map((ch, i) => i / target.length < k || !/[0-9]/.test(ch) ? ch : String(Math.floor(Math.random() * 10))).join(''); if (k >= 1) { clearInterval(scr); $('#clue').textContent = `“${f[0]}”`; } }, 50);
+}
+
+/* ---------- router ---------- */
+let cleanup = null, navDepth = 0; const inited = {};
+const SCR = { welcome: 's-welcome', machine: 's-machine', cosmic: 's-cosmic', history: 's-history', culture: 's-culture', surprise: 's-surprise' };
+const TITLES = { welcome: 'KAAL', machine: 'Time machine · KAAL', cosmic: 'Cosmic time · KAAL', history: 'Historical time · KAAL', culture: 'Cultural time · KAAL', surprise: 'Surprise me · KAAL' };
+function route() {
+  navDepth++;
+  const h = location.hash.slice(1); let key = SCR[h] ? h : 'welcome', dest = null;
+  if (h.startsWith('d-') && byId[h.slice(2)]) { dest = byId[h.slice(2)]; key = 'dest'; }
+  if (cleanup) { cleanup(); cleanup = null; }
+  if (CS.timer && key !== 'culture') { clearInterval(CS.timer); CS.timer = null; const pb = $('#play'); pb.textContent = 'Play'; pb.setAttribute('aria-pressed', 'false'); }
+  $$('.screen').forEach(s => s.classList.remove('on'));
+  $(key === 'dest' ? '#s-dest' : '#' + SCR[key]).classList.add('on');
+  $('#bar').hidden = key === 'welcome'; $('#foot').hidden = key === 'welcome';
+  const navKey = key === 'dest' ? 'history' : key;
+  $$('[data-nav]').forEach(a => { if (a.dataset.nav === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  scrollTo(0, 0);
+  document.title = TITLES[key] || 'KAAL';
+  if (key === 'welcome') { buildOrb(); }
+  if (key === 'machine') { if (!inited.m) { initMachine(); inited.m = 1; } renderWhen(); renderWhere(); tickDial(); const iv = setInterval(tickDial, 1000); cleanup = () => clearInterval(iv); }
+  if (key === 'cosmic' && !inited.c) { initCosmic(); inited.c = 1; }
+  if (key === 'history' && !inited.h) { initHistory(); inited.h = 1; }
+  if (key === 'culture' && !inited.k) { initCulture(); inited.k = 1; }
+  if (key === 'surprise') { if (!inited.s) { initSurprise(); inited.s = 1; } roll(); cleanup = () => clearInterval(scr); }
+  if (key === 'dest') cleanup = renderDest(dest);
+}
+addEventListener('hashchange', route);
+route();
+}
+
+</script>
+</body>
+</html>

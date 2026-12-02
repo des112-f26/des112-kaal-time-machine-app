@@ -218,6 +218,12 @@ p{margin:0}
 .pl::before,.pl::after{content:"";position:absolute;left:7.5px;right:7.5px;top:12.25px;height:1.5px;background:var(--ink2);transition:transform .3s var(--ease)}
 .pl::after{transform:rotate(90deg)}
 details[open]>summary .pl::after{transform:rotate(0)}
+.vplay{margin-top:64px}.vlist{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid rgba(255,247,236,.18)}
+.vlist li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid rgba(255,247,236,.18)}
+.vlist .vn{font:500 .8rem/1 var(--mono);color:#F2B48C}
+.vlist b{display:block;font:500 1.2rem/1.2 var(--serif)}
+.vlist small{display:block;font:500 .72rem/1.3 var(--mono);letter-spacing:.03em;opacity:.7;margin-top:4px}
+.vlist .btn{min-height:40px;padding:0 16px;background:rgba(255,247,236,.12);color:inherit;box-shadow:inset 0 0 0 1px rgba(255,247,236,.3)}
 .idea-b .try{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px}.idea-b .try span{font:500 .72rem/1.3 var(--mono);letter-spacing:.03em;color:var(--ink3)}
 .idea-b{padding:0 0 24px 44px;font-size:1rem;line-height:1.6;color:var(--ink2);max-width:72ch;animation:ideaIn .45s var(--ease)}
 @keyframes ideaIn{from{opacity:0;transform:translateY(-6px)}}
@@ -502,6 +508,20 @@ details[open]>summary .pl::after{transform:rotate(0)}
       <div class="ver-r"><dl><dt>What came out</dt><dd id="vOut"></dd><dt>What changed</dt><dd id="vChg"></dd></dl></div>
     </div>
     <p class="x-think rv">Writing forced me to decide what the app was <i>for</i> before deciding how it looked. When a version failed, the prompt was usually too vague, not the tool.</p>
+    <div class="vplay">
+      <h3 class="x-h3 rv">Play every version</h3>
+      <p class="x-sub rv">Apart from the Underfoot example, these are the real builds I saved along the way, so you can see how KAAL changed. Each opens in its own tab.</p>
+      <ol class="vlist">
+        <li class="rv"><span class="vn">01</span><span class="vt"><b>Underfoot</b><small>Concept 3 · example rebuilt from the sketch</small></span><a class="btn" href="concepts/underfoot/" target="_blank" rel="noopener">Open →</a></li>
+        <li class="rv"><span class="vn">02</span><span class="vt"><b>KAAL</b><small>First version · saved Nov 22</small></span><a class="btn" href="versions/1-kaal-first/" target="_blank" rel="noopener">Open →</a></li>
+        <li class="rv"><span class="vn">03</span><span class="vt"><b>KAAL — Explore Time Beyond the Clock</b><small>Saved Nov 23</small></span><a class="btn" href="versions/2-explore-time/" target="_blank" rel="noopener">Open →</a></li>
+        <li class="rv"><span class="vn">04</span><span class="vt"><b>KAAL — A Cinematic Universe of Time</b><small>Saved Nov 30</small></span><a class="btn" href="versions/3-cinematic/" target="_blank" rel="noopener">Open →</a></li>
+        <li class="rv"><span class="vn">05</span><span class="vt"><b>KAAL — Time Machine</b><small>Saved Nov 30</small></span><a class="btn" href="versions/4-time-machine/" target="_blank" rel="noopener">Open →</a></li>
+        <li class="rv"><span class="vn">06</span><span class="vt"><b>KAAL — Final Iteration 1</b><small>Saved Nov 30</small></span><a class="btn" href="versions/5-final-iteration-1/" target="_blank" rel="noopener">Open →</a></li>
+        <li class="rv"><span class="vn">07</span><span class="vt"><b>KAAL — Final Version</b><small>Saved Dec 1</small></span><a class="btn" href="versions/6-final-version/" target="_blank" rel="noopener">Open →</a></li>
+        <li class="rv"><span class="vn">08</span><span class="vt"><b>KAAL — the app in the demo</b><small>Final · Dec 1</small></span><a class="btn" href="app/" target="_blank" rel="noopener">Open →</a></li>
+      </ol>
+    </div>
   </div>
 </section>
 
