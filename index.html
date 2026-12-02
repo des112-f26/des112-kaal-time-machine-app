@@ -218,22 +218,30 @@ p{margin:0}
 .pl::before,.pl::after{content:"";position:absolute;left:7.5px;right:7.5px;top:12.25px;height:1.5px;background:var(--ink2);transition:transform .3s var(--ease)}
 .pl::after{transform:rotate(90deg)}
 details[open]>summary .pl::after{transform:rotate(0)}
-.vplay{margin-top:110px;padding-top:56px;border-top:1px solid rgba(255,247,236,.18)}
-.vplay .x-sub{max-width:52ch}
-.vgrid{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:56px 32px}
-@media(max-width:1100px){.vgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 28px}}
-@media(max-width:640px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 16px}}
-.vgrid li{display:flex}
+/* evolution timeline */
+.evo{list-style:none;margin:64px 0 0;padding:0;border-top:1px solid var(--line2)}
+.evi{display:grid;grid-template-columns:132px minmax(0,1fr);column-gap:56px;padding:56px 0;border-bottom:1px solid var(--line2)}
+.evi-door .door-a{display:block;height:228px;border-radius:999px 999px 12px 12px}
+.evi.chosen .door-a{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--accent),0 26px 40px -20px rgba(192,98,47,.7)}
+.evi-body{align-self:center;max-width:68ch}
+.evi-n{display:flex;align-items:center;gap:12px;font:500 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.evi-n em{font-style:normal;color:#fff;background:var(--accent);padding:5px 8px;border-radius:6px;letter-spacing:.06em}
+.evi-t{font:500 clamp(1.7rem,2.6vw,2.2rem)/1.1 var(--serif);margin:12px 0 0}
+.evi-p{font-size:1rem;line-height:1.65;color:var(--ink2);margin-top:14px}
+.evi-try{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:22px}
+.evi-try span{font:500 .72rem/1.3 var(--mono);letter-spacing:.03em;color:var(--ink3)}
+.evi-builds{grid-column:2;list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,200px));gap:32px}
+.evi-builds li{display:flex}
 .vc{display:flex;flex-direction:column;width:100%;color:inherit;text-decoration:none}
-.vs{display:block;aspect-ratio:390/844;border-radius:24px;overflow:hidden;background:#11131f;box-shadow:0 0 0 1px rgba(255,247,236,.16),0 24px 48px -28px rgba(0,0,0,.9);margin-bottom:20px;transition:transform .35s var(--spring),box-shadow .35s}
+.vs{display:block;aspect-ratio:390/844;border-radius:24px;overflow:hidden;background:#1b1a22;box-shadow:0 0 0 1px var(--line2),0 24px 44px -26px rgba(43,37,48,.55);margin-bottom:16px;transition:transform .35s var(--spring),box-shadow .35s}
 .vs img{width:100%;height:100%;object-fit:cover;display:block}
-a.vc:hover .vs{transform:translateY(-6px);box-shadow:0 0 0 1px rgba(242,180,140,.5),0 30px 56px -28px rgba(0,0,0,.95)}
-.vc .vn{font:500 .72rem/1 var(--mono);letter-spacing:.06em;color:#F2B48C}
-.vc b{font:500 1.25rem/1.2 var(--serif);margin-top:10px;text-wrap:balance}
-.vc small{font:500 .7rem/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;opacity:.6;margin-top:8px}
-.vc .vo{margin-top:auto;padding-top:16px;font:600 .86rem/1 var(--sans);color:#F2B48C}.vc .vo.off{color:inherit;opacity:.45;font-weight:500}
+a.vc:hover .vs{transform:translateY(-6px);box-shadow:0 0 0 2px var(--accent),0 30px 50px -26px rgba(43,37,48,.6)}
+.vc b{font:500 1.15rem/1.2 var(--serif);text-wrap:balance}
+.vc small{font:500 .68rem/1.4 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin-top:6px}
+.vc .vo{margin-top:auto;padding-top:12px;font:600 .86rem/1 var(--sans);color:var(--accent)}.vc .vo.off{color:var(--ink3);font-weight:500}
 a.vc:hover .vo{text-decoration:underline;text-underline-offset:4px}
-@media(max-width:640px){.vs{border-radius:18px;margin-bottom:14px}.vc b{font-size:1.08rem;margin-top:8px}.vc small{font-size:.6rem;letter-spacing:.03em;margin-top:6px}.vc .vo{padding-top:12px}}
+@media(max-width:900px){.evi{grid-template-columns:96px minmax(0,1fr);column-gap:32px}.evi-door .door-a{height:170px}.evi-builds{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
+@media(max-width:640px){.evi{grid-template-columns:64px minmax(0,1fr);column-gap:20px;padding:40px 0}.evi-door .door-a{height:116px}.evi-body{align-self:start}.evi-builds{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px;margin-top:28px}.vs{border-radius:18px}.vc b{font-size:1.05rem}.vc small{font-size:.6rem}}
 .idea-b .try{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px}.idea-b .try span{font:500 .72rem/1.3 var(--mono);letter-spacing:.03em;color:var(--ink3)}
 .idea-b{padding:0 0 24px 44px;font-size:1rem;line-height:1.6;color:var(--ink2);max-width:72ch;animation:ideaIn .45s var(--ease)}
 @keyframes ideaIn{from{opacity:0;transform:translateY(-6px)}}
@@ -394,7 +402,7 @@ a.vc:hover .vo{text-decoration:underline;text-underline-offset:4px}
 <header class="nav" id="nav">
   <a class="brand" href="#top">KAAL<span class="dev">काल</span></a>
   <nav class="links" aria-label="Sections">
-    <a href="#question">Question</a><a href="#research">Research</a><a href="#board">The board</a><a href="#ideas">Ideas</a><a href="#process">Process</a><a href="#app">The app</a><a href="#reflection">Reflection</a>
+    <a href="#question">Question</a><a href="#research">Research</a><a href="#board">The board</a><a href="#ideas">Evolution</a><a href="#process">Process</a><a href="#app">The app</a><a href="#reflection">Reflection</a>
   </nav>
   <span class="stopl" id="stopl">Departure</span>
   <i class="prog" id="prog"></i>
@@ -487,13 +495,12 @@ a.vc:hover .vo{text-decoration:underline;text-underline-offset:4px}
 </section>
 
 <!-- 4 IDEAS -->
-<section class="xb" id="ideas" data-stop="Ideas">
+<section class="xb" id="ideas" data-stop="Evolution">
   <div class="wrap">
-    <p class="x-kick rv">Ideas</p>
+    <p class="x-kick rv">Evolution</p>
     <h2 class="x-h rv">Five doors, one chosen</h2>
-    <p class="x-sub rv">Before KAAL, I sketched five directions. Open a door to read its four-sentence sketch.</p>
-    <div class="doors" id="doors"></div>
-    <div class="ideas" id="ideaList"></div>
+    <p class="x-sub rv">Everything begins from something, and KAAL was no different. This is the evolution of what became KAAL: five sketches, the designs and builds that grew from them, and the app in the demo.</p>
+    <ol class="evo" id="evo"></ol>
     <div class="why">
       <p class="x-pull rv">KAAL is the only idea where the subject of the app <i>is</i> my research question.</p>
       <p class="x-body rv">The two clocks answered “how do I manage my day?”, but my interviews kept pointing to a bigger question: why do people experience time so differently? Underfoot was rich but tied to one place; Voyager was fun but treated time as a list of past events. KAAL keeps Voyager’s sense of travel, Underfoot’s layers and the clocks’ attention to sun and ritual.</p>
@@ -519,18 +526,6 @@ a.vc:hover .vo{text-decoration:underline;text-underline-offset:4px}
       <div class="ver-r"><dl><dt>What came out</dt><dd id="vOut"></dd><dt>What changed</dt><dd id="vChg"></dd></dl></div>
     </div>
     <p class="x-think rv">Writing forced me to decide what the app was <i>for</i> before deciding how it looked. When a version failed, the prompt was usually too vague, not the tool.</p>
-    <div class="vplay">
-      <p class="x-kick rv">Evolution</p>
-      <h3 class="x-h rv">Every version</h3>
-      <p class="x-sub rv">Everything begins from something, and KAAL was no different. This is the evolution of what became KAAL, from the first designs to the app in the demo.</p>
-      <ol class="vgrid">
-        <li class="rv"><div class="vc"><span class="vs"><img src="assets/versions/a1-main.jpg" alt="Screenshot of Ambient Time" loading="lazy" width="520" height="1126"></span><span class="vn">01</span><b>Ambient Time</b><small>Chroma Clock design · Nov 3</small><span class="vo off">Design only</span></div></li>
-        <li class="rv"><div class="vc"><span class="vs"><img src="assets/versions/a2-main.jpg" alt="Screenshot of Hourglow" loading="lazy" width="520" height="1126"></span><span class="vn">02</span><b>Hourglow</b><small>Chroma Clock design · Nov 9</small><span class="vo off">Design only</span></div></li>
-        <li class="rv"><a class="vc" href="versions/2-explore-time/" target="_blank" rel="noopener"><span class="vs"><img src="assets/versions/2-explore-time.jpg" alt="Screenshot of Explore Time Beyond the Clock" loading="lazy" width="520" height="1126"></span><span class="vn">03</span><b>Explore Time Beyond the Clock</b><small>Nov 23</small><span class="vo">Open →</span></a></li>
-        <li class="rv"><a class="vc" href="versions/3-cinematic/" target="_blank" rel="noopener"><span class="vs"><img src="assets/versions/3-cinematic.jpg" alt="Screenshot of A Cinematic Universe of Time" loading="lazy" width="520" height="1126"></span><span class="vn">04</span><b>A Cinematic Universe of Time</b><small>Nov 30</small><span class="vo">Open →</span></a></li>
-        <li class="rv"><a class="vc" href="app/" target="_blank" rel="noopener"><span class="vs"><img src="assets/versions/7-app.jpg" alt="Screenshot of The app in the demo" loading="lazy" width="520" height="1126"></span><span class="vn">05</span><b>The app in the demo</b><small>Final · Dec 1</small><span class="vo">Open →</span></a></li>
-      </ol>
-    </div>
   </div>
 </section>
 
@@ -785,14 +780,21 @@ const ideas = [
   ["voyager", "Voyager", "A time-machine app: pick a period, watch a time-travel animation and arrive there. Each destination shows fun facts, and search jumps to any year or event. It was the most fun of all my ideas. But it was about what happened in the past, not about time itself."],
   ["kaal", "KAAL", "An interactive time machine for exploring how humanity, and especially Indian traditions, has understood time. The Time Machine visits 22 places from Mehrgarh to today, Cosmic turns the wheel of the yugas, and Cultural reads any day through the panchang. Every trip starts with a journey and ends in an exhibition about how people there kept time. It keeps Voyager’s thrill but puts my research question at the centre."]
 ];
-/* working versions of the sketches (path, button, note) */
-const TRY = {
-  under: ["concepts/underfoot/", "Try Underfoot →", "Example prototype, rebuilt from this sketch"],
-  kaal: ["app/", "Open KAAL →", ""]
+/* ---------- evolution: each sketch, then what grew from it ---------- */
+const BUILDS = {
+  chroma: [["a1-main", "Ambient Time", "Design · Nov 3", ""], ["a2-main", "Hourglow", "Design · Nov 9", ""]],
+  kaal: [["2-explore-time", "Explore Time Beyond the Clock", "Build · Nov 23", "versions/2-explore-time/"], ["3-cinematic", "A Cinematic Universe of Time", "Build · Nov 30", "versions/3-cinematic/"], ["7-app", "The app in the demo", "Final · Dec 1", "app/"]]
 };
-$("#doors").innerHTML = ideas.map((d, i) => `<button class="door rv${i === 4 ? " chosen" : ""}" data-open="${i}"><span class="door-a">${doorArt[d[0]]}</span><span class="door-no">Sketch ${i + 1}${i === 4 ? " · chosen" : ""}</span><span class="door-t">${esc(d[1])}</span></button>`).join("");
-$("#ideaList").innerHTML = ideas.map((d, i) => `<details class="idea"${i === 4 ? " open" : ""} id="idea${i}"><summary><span class="n">${i + 1}</span><span class="t">${esc(d[1])}${i === 4 ? "<small>Chosen</small>" : ""}</span><span class="pl"></span></summary><div class="idea-b">${esc(d[2])}${TRY[d[0]] ? `<p class="try"><a class="btn pri" href="${TRY[d[0]][0]}" target="_blank" rel="noopener">${TRY[d[0]][1]}</a>${TRY[d[0]][2] ? `<span>${TRY[d[0]][2]}</span>` : ""}</p>` : ""}</div></details>`).join("");
-$$("[data-open]").forEach(b => b.onclick = () => { const d = $("#idea" + b.dataset.open); d.open = true; d.scrollIntoView({behavior: RM ? "auto" : "smooth", block: "center"}); });
+const TRY = { under: ["concepts/underfoot/", "Try Underfoot →", "Example prototype, rebuilt from this sketch"] };
+const card = ([img, t, m, href]) => {
+  const inner = `<span class="vs"><img src="assets/versions/${img}.jpg" alt="Screenshot of ${esc(t)}" loading="lazy" width="520" height="1126"></span><b>${esc(t)}</b><small>${esc(m)}</small><span class="vo${href ? "" : " off"}">${href ? "Open →" : "Design only"}</span>`;
+  return `<li>${href ? `<a class="vc" href="${href}" target="_blank" rel="noopener">${inner}</a>` : `<div class="vc">${inner}</div>`}</li>`;
+};
+$("#evo").innerHTML = ideas.map((d, i) => `<li class="evi rv${i === 4 ? " chosen" : ""}">
+  <div class="evi-door" aria-hidden="true"><span class="door-a">${doorArt[d[0]]}</span></div>
+  <div class="evi-body"><span class="evi-n">Sketch ${String(i + 1).padStart(2, "0")}${i === 4 ? "<em>Chosen</em>" : ""}</span><h3 class="evi-t">${esc(d[1])}</h3><p class="evi-p">${esc(d[2])}</p>${TRY[d[0]] ? `<p class="evi-try"><a class="btn" href="${TRY[d[0]][0]}" target="_blank" rel="noopener">${TRY[d[0]][1]}</a><span>${TRY[d[0]][2]}</span></p>` : ""}</div>
+  ${BUILDS[d[0]] ? `<ol class="evi-builds" aria-label="${esc(d[1])}: designs and builds">${BUILDS[d[0]].map(card).join("")}</ol>` : ""}
+</li>`).join("");
 
 /* ---------- process: travel through the versions ---------- */
 const vers = [
